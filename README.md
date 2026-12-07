@@ -37,7 +37,7 @@ python -m pip install -e ".[dev]"
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8003
 ```
 
-服务默认启用本地检索和内存会话，启动时生成 `var/nutrition-ledger/current.json`。打开 [交互界面](http://127.0.0.1:8003) 或 [API 文档](http://127.0.0.1:8003/docs)。在另一终端执行 `python scripts/smoke.py --base http://127.0.0.1:8003` 验证真实 HTTP。需要接入自己的 RAGFlow、模型或 Redis 时，可将 [配置模板](.env.example) 复制为 `.env`，再填写自己的资源信息。此项目默认绑定本地地址，公网部署需要额外设置访问控制。
+服务默认启用本地检索和内存会话，启动时生成 `var/nutrition-ledger/current.json`。打开 [交互界面](http://127.0.0.1:8003) 或 [API 文档](http://127.0.0.1:8003/docs)。在另一终端执行 `python scripts/smoke.py --base http://127.0.0.1:8003` 验证真实 HTTP。需要接入自己的 RAGFlow、模型或 Redis 时，可将 [配置模板](.env.example) 复制为 `.env`，再填写自己的资源信息。此项目默认绑定本地地址，公网部署需要额外设置访问控制。要将所附菜谱导入自己的 RAGFlow，可按[本地 RAGFlow 导入与连接指南](docs/RAGFLOW.md)操作。
 
 ## 实际架构
 
