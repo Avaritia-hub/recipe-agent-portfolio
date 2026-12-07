@@ -1,6 +1,6 @@
 # 从零恢复食谱 Agent 和 RAGFlow
 
-适用于原电脑或原 RAGFlow 实例已不可用的情况。克隆此仓库，或从 [v1.1.0 发行页](https://github.com/Avaritia-hub/recipe-agent-portfolio/releases/tag/v1.1.0) 下载完整恢复包。所需的项目数据、画布和导入工具都在其中。
+适用于原电脑或原 RAGFlow 实例已不可用的情况。克隆此仓库，或从 [v1.1.1 发行页](https://github.com/Avaritia-hub/recipe-agent-portfolio/releases/tag/v1.1.1) 下载完整恢复包。所需的项目数据、画布和导入工具都在其中。
 
 | 需要恢复的内容 | 仓库位置与说明 |
 | --- | --- |

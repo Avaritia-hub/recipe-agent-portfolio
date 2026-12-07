@@ -1,1 +1,2 @@
 ragflow/datasets/** -text whitespace=cr-at-eol
+ragflow/*.json text eol=lf

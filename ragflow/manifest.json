@@ -66,7 +66,7 @@
     "datasets/recipes/recipes_v12_f5b587282c05_0018.csv": "13904c7e141f23f1a4b83cf0774499acdb2c54897eb931e7b8d51561a2816534",
     "datasets/recipes/recipes_v12_f819dfd27884_0009.csv": "7a46455c50009c109158d400bee2c0d0b110102d2c832d50c10c4c2d1a2a15ed",
     "datasets/safety/meal-safety-rules.md": "dcc36af9cda89bf3883bb0881bbe94293863895002255022beaf044718a5c3ac",
-    "graphrag-settings.json": "74f6a471a67b2d25866440202247d644f49ec77b5f836b89b74cc5abaa7df7ad",
-    "workflow.json": "6e5a653e74c46e26a469456189e65c791d4469454a8dd816c4f135839ca98a51"
+    "graphrag-settings.json": "de82a69bf558db011041e8f795921f57cce9f237f5040d1296663a3974b7079c",
+    "workflow.json": "3bfaea8663cf529c87362f951a2528540e9beb93dc5721ca31d32dce29b90fbf"
   }
 }

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "recipe-agent-portfolio"
-version = "1.1.0"
+version = "1.1.1"
 description = "Constraint-checked meal planning with multi-turn dialogue and traceable nutrition"
 requires-python = ">=3.11"
 dependencies = [
