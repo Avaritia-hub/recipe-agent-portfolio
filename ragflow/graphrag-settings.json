@@ -1,0 +1,21 @@
+{
+  "use_graphrag": true,
+  "entity_types": [
+    "菜谱",
+    "食材",
+    "过敏原",
+    "疾病或健康状态",
+    "烹饪方式",
+    "口味",
+    "餐次",
+    "菜品类别"
+  ],
+  "method": "light",
+  "batch_chunk_token_size": 4096,
+  "resolution": true,
+  "community": false,
+  "retry_attempts": 6,
+  "retry_backoff_seconds": 2.0,
+  "retry_backoff_max_seconds": 60.0,
+  "merge_timeout_seconds": 900
+}

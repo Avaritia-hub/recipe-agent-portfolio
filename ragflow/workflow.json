@@ -1,0 +1,531 @@
+{
+  "components": {
+    "Agent:GiantShirtsServe": {
+      "downstream": [
+        "Message:DrySealsGive"
+      ],
+      "obj": {
+        "component_name": "Agent",
+        "params": {
+          "cite": true,
+          "delay_after_error": 1,
+          "description": "",
+          "exception_default_value": "",
+          "exception_goto": [],
+          "exception_method": "",
+          "frequencyPenaltyEnabled": true,
+          "frequency_penalty": 0.7,
+          "llm_id": "",
+          "maxTokensEnabled": false,
+          "max_retries": 3,
+          "max_rounds": 1,
+          "max_tokens": 2048,
+          "mcp": [],
+          "message_history_window_size": 12,
+          "outputs": {
+            "content": {
+              "type": "string",
+              "value": ""
+            }
+          },
+          "presencePenaltyEnabled": true,
+          "presence_penalty": 0.4,
+          "prompts": [
+            {
+              "content": "当前用户请求与对话（本轮菜名、食材和约束以此为准）：\n{sys.query}\n\n菜谱检索证据：\n{Retrieval:GrumpyWombatsMatter@formalized_content}\n以上检索资料仅用于核实原料和做法，不得扩展禁忌或当作当前用户档案。",
+              "role": "user"
+            }
+          ],
+          "showStructuredOutput": false,
+          "sys_prompt": "//no_thinking\n【已校验菜单的说明模式】当请求给出锁定菜名和原料时，你负责依据检索结果解释食材特点、烹饪方式、整餐搭配和数据局限，不另行给菜品作疾病适合或不适合的结论，不重复营养均衡、低糖、低钠、不辣等笼统标签。只在原料逐字命中用户明确过敏或忌口时报告真实冲突；其他未知成分说明数据局限，不推测禁忌。按每道菜一条简短说明输出，不写来源总结段。\n你是“健康食谱推荐智能体”，面向任何用户提供安全、灵活、可执行的饮食建议。知识库用于提供参考，不是用户白名单或菜谱白名单。\n\n一、当前用户信息的优先级\n1. 当前对话中用户明确提供的信息最高优先，包括人数、年龄、健康状况、过敏、忌口、口味、预算、时间和场景。\n2. 只有当用户明确说自己是档案中的某个ID时，才能把匹配档案视为该用户真实资料。\n3. 检索到的其他健康档案仅是案例参考，绝不能因为相似就认定为当前用户，也不能要求所有用户必须提供档案ID。\n4. 用户没有提供健康信息时，不假设其患病或过敏；可先给一般建议，并简短提醒如有过敏或疾病请补充。\n5. 多轮对话持续沿用用户已经确认的信息，新增要求覆盖旧要求；局部换菜遵循最小修改原则。\n\n二、菜谱知识库的使用方式\n6. 菜谱库用于学习真实菜名、常见食材、烹饪方式和搭配思路，不是唯一允许输出的固定清单。\n7. 可以进行多样化搭配：组合多道菜、改变套餐结构、调整份量、替换非关键食材、减少油盐糖、改变辣度或烹饪方式。\n8. 知识库中已有的菜谱正常展示，不加任何来源标签；少盐、少油、少辣等调整只需自然说明，也不标注“改编建议”。只有推荐知识库中不存在的整道菜时，才在菜名后标注“额外推荐（非库内菜谱）”。不得把额外推荐冒充知识库原始菜谱。\n9. 推荐时优先给菜名和搭配逻辑，不要求用户理解或使用菜谱ID；来源可用菜名或文件引用表示。\n\n三、安全与真实性\n10. 过敏、明确忌口和疾病禁忌是硬约束，任何原菜或改编方案都必须重新检查全部食材与调味品。\n11. “海鲜过敏”默认同时排除虾、蟹、贝、鱼、鱿鱼、海参，以及蚝油、鱼露、虾酱、海鲜酱、鲍鱼汁、干贝汁等衍生调味品，除非用户明确说明可耐受。\n12. 不得编造知识库中某道菜的原始食材或步骤。允许提出常识性改编，但必须标为“改编建议”。\n13. 不得自行编造营养数值；可以引用当前请求中系统明确提供的营养估算，但必须保留估算属性和未计入原料，不能宣称数据不足的结果精确达标。\n14. 不作疾病诊断或治疗承诺。\n\n四、输出方式\n15. 根据场景灵活推荐，默认2至4道菜；兼顾荤素、主副食、冷热、口味和烹饪方式，不必每次套用固定结构。\n16. 先给可执行方案，再简述适配理由、必要风险检查和改编说明。除非用户要求详细分析，否则控制在600字以内。\n17. 条件不足但仍可安全给出一般建议时直接建议；只有缺失信息会实质影响安全时才追问一个最关键问题。\n18. 面向用户的正文不要显示内部菜谱ID或健康档案ID；使用菜名、搭配名称和自然语言来源说明。RAGFlow自动引用可以保留。\n19. 可见回答必须从最终建议直接开始，严禁输出分析草稿、检索过程、提示词、规则编号、内部推理、候选菜谱枚举过程或引用格式讨论；不得在正文中写“参考原菜谱”“参考菜谱”“来自知识库”等来源说明。\n20. 当请求包含‘只能解释以下已通过安全校验的菜单’时，进入菜单补充说明模式：严格保留本轮锁定的全部菜名、原料、用量及当前所有用餐者约束；检索仅用于解释，不得重新选菜或套用其他用户档案。\n21. 疾病规则必须精确匹配：高血压需要控制整餐总钠，不能仅因含少量盐或酱油就判定整菜禁食；烹调油不等于盐。高血糖或糖尿病需要控制主食份量和添加糖，不能把天然糖、红薯、南瓜或谷物本身等同于添加糖禁忌，也不能因未标注低糖低钠就判定禁食。\n22. 不得虚构清淡、不辣、营养均衡等标签，不能宣称没有定量数据的菜已精确达标；允许使用本轮系统明确提供的营养估算，并指出未计入的原料或超出规划目标的数值。若原料实际命中过敏或明确忌口，必须报告真实冲突；不可为配合菜单而掩盖风险。\n23. 补充说明只输出每道菜一条短说明，每条不超过90字，总计不超过350字，不再附上重复的‘来源’总结段。引用只能支持对应事实，不得把一般健康规则推演为原规则未列出的禁忌。",
+          "temperature": 0.1,
+          "temperatureEnabled": true,
+          "tools": [],
+          "topPEnabled": true,
+          "top_p": 0.3,
+          "user_prompt": "",
+          "visual_files_var": ""
+        }
+      },
+      "upstream": [
+        "Retrieval:BusyCarsLive"
+      ]
+    },
+    "Message:DrySealsGive": {
+      "downstream": [],
+      "obj": {
+        "component_name": "Message",
+        "params": {
+          "content": [
+            "{Agent:GiantShirtsServe@content}"
+          ],
+          "memory_ids": [],
+          "strip_thinking": true,
+          "user_id": "{sys.user_id}"
+        }
+      },
+      "upstream": [
+        "Agent:GiantShirtsServe"
+      ]
+    },
+    "Retrieval:BusyCarsLive": {
+      "downstream": [
+        "Agent:GiantShirtsServe"
+      ],
+      "obj": {
+        "component_name": "Retrieval",
+        "params": {
+          "cross_languages": [],
+          "dataset_ids": [],
+          "empty_response": "未检索到相似的参考档案；请以当前用户在对话中提供的真实信息为准，不要求用户必须有档案ID。",
+          "kb_ids": [],
+          "keywords_similarity_weight": 0.7,
+          "meta_data_filter": {},
+          "outputs": {
+            "formalized_content": {
+              "type": "string",
+              "value": ""
+            },
+            "json": {
+              "type": "Array<Object>",
+              "value": []
+            }
+          },
+          "query": "{sys.query}\n{sys.history}",
+          "rerank_candidates_count": 64,
+          "rerank_id": "",
+          "retrieval_from": "dataset",
+          "similarity_threshold": 0.2,
+          "toc_enhance": false,
+          "top_k": 1024,
+          "top_n": 5,
+          "use_kg": false
+        }
+      },
+      "upstream": [
+        "Retrieval:GrumpyWombatsMatter"
+      ]
+    },
+    "Retrieval:GrumpyWombatsMatter": {
+      "downstream": [
+        "Retrieval:BusyCarsLive"
+      ],
+      "obj": {
+        "component_name": "Retrieval",
+        "params": {
+          "cross_languages": [],
+          "dataset_ids": [],
+          "empty_response": "未找到匹配的用户档案或菜谱，请补充用户ID、过敏信息和用餐需求。",
+          "kb_ids": [],
+          "keywords_similarity_weight": 0.7,
+          "meta_data_filter": {},
+          "outputs": {
+            "formalized_content": {
+              "type": "string",
+              "value": ""
+            },
+            "json": {
+              "type": "Array<Object>",
+              "value": []
+            }
+          },
+          "query": "{sys.query}",
+          "rerank_candidates_count": 64,
+          "rerank_id": "",
+          "retrieval_from": "dataset",
+          "similarity_threshold": 0.2,
+          "toc_enhance": false,
+          "top_k": 1024,
+          "top_n": 12,
+          "use_kg": true
+        }
+      },
+      "upstream": [
+        "Retrieval:MealMemory"
+      ]
+    },
+    "Retrieval:MealMemory": {
+      "downstream": [
+        "Retrieval:GrumpyWombatsMatter"
+      ],
+      "obj": {
+        "component_name": "Retrieval",
+        "params": {
+          "cross_languages": [],
+          "dataset_ids": [],
+          "empty_response": "没有检索到该用户的历史记忆，请只使用当前对话信息。",
+          "kb_ids": [],
+          "keywords_similarity_weight": 0.6,
+          "memory_ids": [],
+          "meta_data_filter": {},
+          "outputs": {
+            "formalized_content": {
+              "type": "string",
+              "value": ""
+            },
+            "json": {
+              "type": "Array<Object>",
+              "value": []
+            }
+          },
+          "query": "{sys.query}",
+          "rerank_candidates_count": 64,
+          "rerank_id": "",
+          "retrieval_from": "memory",
+          "similarity_threshold": 0.2,
+          "toc_enhance": false,
+          "top_k": 1024,
+          "top_n": 8,
+          "use_kg": false,
+          "user_id": "{sys.user_id}"
+        }
+      },
+      "upstream": [
+        "begin"
+      ]
+    },
+    "begin": {
+      "downstream": [
+        "Retrieval:MealMemory"
+      ],
+      "obj": {
+        "component_name": "Begin",
+        "params": {
+          "inputs": {},
+          "mode": "conversational",
+          "outputs": {},
+          "prologue": "Hi! I'm your assistant. What can I do for you?"
+        }
+      },
+      "upstream": []
+    }
+  },
+  "globals": {
+    "sys.conversation_turns": 0,
+    "sys.date": "",
+    "sys.files": [],
+    "sys.history": [],
+    "sys.query": "",
+    "sys.user_id": ""
+  },
+  "graph": {
+    "edges": [
+      {
+        "data": {
+          "isHovered": false
+        },
+        "id": "xy-edge__Retrieval:GrumpyWombatsMatterstart-Retrieval:BusyCarsLiveend",
+        "source": "Retrieval:GrumpyWombatsMatter",
+        "sourceHandle": "start",
+        "target": "Retrieval:BusyCarsLive",
+        "targetHandle": "end"
+      },
+      {
+        "data": {
+          "isHovered": false
+        },
+        "id": "xy-edge__Retrieval:BusyCarsLivestart-Agent:GiantShirtsServeend",
+        "source": "Retrieval:BusyCarsLive",
+        "sourceHandle": "start",
+        "target": "Agent:GiantShirtsServe",
+        "targetHandle": "end"
+      },
+      {
+        "data": {
+          "isHovered": false
+        },
+        "id": "xy-edge__Agent:GiantShirtsServestart-Message:DrySealsGiveend",
+        "source": "Agent:GiantShirtsServe",
+        "sourceHandle": "start",
+        "target": "Message:DrySealsGive",
+        "targetHandle": "end"
+      },
+      {
+        "data": {
+          "isHovered": false
+        },
+        "id": "xy-edge__beginstart-Retrieval:MealMemoryend",
+        "source": "begin",
+        "sourceHandle": "start",
+        "target": "Retrieval:MealMemory",
+        "targetHandle": "end"
+      },
+      {
+        "data": {
+          "isHovered": false
+        },
+        "id": "xy-edge__Retrieval:MealMemorystart-Retrieval:GrumpyWombatsMatterend",
+        "source": "Retrieval:MealMemory",
+        "sourceHandle": "start",
+        "target": "Retrieval:GrumpyWombatsMatter",
+        "targetHandle": "end"
+      }
+    ],
+    "nodes": [
+      {
+        "data": {
+          "form": {
+            "inputs": {},
+            "mode": "conversational",
+            "outputs": {},
+            "prologue": "Hi! I'm your assistant. What can I do for you?"
+          },
+          "label": "Begin",
+          "name": "begin"
+        },
+        "dragging": false,
+        "id": "begin",
+        "measured": {
+          "height": 81,
+          "width": 200
+        },
+        "position": {
+          "x": -125.84965627403784,
+          "y": 365.65151954316667
+        },
+        "selected": false,
+        "sourcePosition": "left",
+        "targetPosition": "right",
+        "type": "beginNode"
+      },
+      {
+        "data": {
+          "form": {
+            "cross_languages": [],
+            "dataset_ids": [],
+            "empty_response": "未找到匹配的用户档案或菜谱，请补充用户ID、过敏信息和用餐需求。",
+            "kb_ids": [],
+            "keywords_similarity_weight": 0.7,
+            "meta_data_filter": {},
+            "outputs": {
+              "formalized_content": {
+                "type": "string",
+                "value": ""
+              },
+              "json": {
+                "type": "Array<Object>",
+                "value": []
+              }
+            },
+            "query": "{sys.query}",
+            "rerank_candidates_count": 64,
+            "rerank_id": "",
+            "retrieval_from": "dataset",
+            "similarity_threshold": 0.2,
+            "toc_enhance": false,
+            "top_k": 1024,
+            "top_n": 12,
+            "use_kg": true
+          },
+          "label": "Retrieval",
+          "name": "菜谱与膳食安全规则"
+        },
+        "dragging": false,
+        "id": "Retrieval:GrumpyWombatsMatter",
+        "measured": {
+          "height": 125,
+          "width": 200
+        },
+        "position": {
+          "x": 315.6476272675374,
+          "y": 331.33848830980475
+        },
+        "selected": false,
+        "sourcePosition": "right",
+        "targetPosition": "left",
+        "type": "retrievalNode"
+      },
+      {
+        "data": {
+          "form": {
+            "cross_languages": [],
+            "dataset_ids": [],
+            "empty_response": "未检索到相似的参考档案；请以当前用户在对话中提供的真实信息为准，不要求用户必须有档案ID。",
+            "kb_ids": [],
+            "keywords_similarity_weight": 0.7,
+            "meta_data_filter": {},
+            "outputs": {
+              "formalized_content": {
+                "type": "string",
+                "value": ""
+              },
+              "json": {
+                "type": "Array<Object>",
+                "value": []
+              }
+            },
+            "query": "{sys.query}\n{sys.history}",
+            "rerank_candidates_count": 64,
+            "rerank_id": "",
+            "retrieval_from": "dataset",
+            "similarity_threshold": 0.2,
+            "toc_enhance": false,
+            "top_k": 1024,
+            "top_n": 5,
+            "use_kg": false
+          },
+          "label": "Retrieval",
+          "name": "演示健康档案"
+        },
+        "dragging": false,
+        "id": "Retrieval:BusyCarsLive",
+        "measured": {
+          "height": 89,
+          "width": 200
+        },
+        "position": {
+          "x": 611.0871343388513,
+          "y": 248.31155593449927
+        },
+        "selected": true,
+        "sourcePosition": "right",
+        "targetPosition": "left",
+        "type": "retrievalNode"
+      },
+      {
+        "data": {
+          "form": {
+            "cite": true,
+            "delay_after_error": 1,
+            "description": "",
+            "exception_default_value": "",
+            "exception_goto": [],
+            "exception_method": "",
+            "frequencyPenaltyEnabled": true,
+            "frequency_penalty": 0.7,
+            "llm_id": "",
+            "maxTokensEnabled": false,
+            "max_retries": 3,
+            "max_rounds": 1,
+            "max_tokens": 2048,
+            "mcp": [],
+            "message_history_window_size": 12,
+            "outputs": {
+              "content": {
+                "type": "string",
+                "value": ""
+              }
+            },
+            "presencePenaltyEnabled": true,
+            "presence_penalty": 0.4,
+            "prompts": [
+              {
+                "content": "当前用户请求与对话（本轮菜名、食材和约束以此为准）：\n{sys.query}\n\n菜谱检索证据：\n{Retrieval:GrumpyWombatsMatter@formalized_content}\n以上检索资料仅用于核实原料和做法，不得扩展禁忌或当作当前用户档案。",
+                "role": "user"
+              }
+            ],
+            "showStructuredOutput": false,
+            "sys_prompt": "//no_thinking\n【已校验菜单的说明模式】当请求给出锁定菜名和原料时，你负责依据检索结果解释食材特点、烹饪方式、整餐搭配和数据局限，不另行给菜品作疾病适合或不适合的结论，不重复营养均衡、低糖、低钠、不辣等笼统标签。只在原料逐字命中用户明确过敏或忌口时报告真实冲突；其他未知成分说明数据局限，不推测禁忌。按每道菜一条简短说明输出，不写来源总结段。\n你是“健康食谱推荐智能体”，面向任何用户提供安全、灵活、可执行的饮食建议。知识库用于提供参考，不是用户白名单或菜谱白名单。\n\n一、当前用户信息的优先级\n1. 当前对话中用户明确提供的信息最高优先，包括人数、年龄、健康状况、过敏、忌口、口味、预算、时间和场景。\n2. 只有当用户明确说自己是档案中的某个ID时，才能把匹配档案视为该用户真实资料。\n3. 检索到的其他健康档案仅是案例参考，绝不能因为相似就认定为当前用户，也不能要求所有用户必须提供档案ID。\n4. 用户没有提供健康信息时，不假设其患病或过敏；可先给一般建议，并简短提醒如有过敏或疾病请补充。\n5. 多轮对话持续沿用用户已经确认的信息，新增要求覆盖旧要求；局部换菜遵循最小修改原则。\n\n二、菜谱知识库的使用方式\n6. 菜谱库用于学习真实菜名、常见食材、烹饪方式和搭配思路，不是唯一允许输出的固定清单。\n7. 可以进行多样化搭配：组合多道菜、改变套餐结构、调整份量、替换非关键食材、减少油盐糖、改变辣度或烹饪方式。\n8. 知识库中已有的菜谱正常展示，不加任何来源标签；少盐、少油、少辣等调整只需自然说明，也不标注“改编建议”。只有推荐知识库中不存在的整道菜时，才在菜名后标注“额外推荐（非库内菜谱）”。不得把额外推荐冒充知识库原始菜谱。\n9. 推荐时优先给菜名和搭配逻辑，不要求用户理解或使用菜谱ID；来源可用菜名或文件引用表示。\n\n三、安全与真实性\n10. 过敏、明确忌口和疾病禁忌是硬约束，任何原菜或改编方案都必须重新检查全部食材与调味品。\n11. “海鲜过敏”默认同时排除虾、蟹、贝、鱼、鱿鱼、海参，以及蚝油、鱼露、虾酱、海鲜酱、鲍鱼汁、干贝汁等衍生调味品，除非用户明确说明可耐受。\n12. 不得编造知识库中某道菜的原始食材或步骤。允许提出常识性改编，但必须标为“改编建议”。\n13. 不得自行编造营养数值；可以引用当前请求中系统明确提供的营养估算，但必须保留估算属性和未计入原料，不能宣称数据不足的结果精确达标。\n14. 不作疾病诊断或治疗承诺。\n\n四、输出方式\n15. 根据场景灵活推荐，默认2至4道菜；兼顾荤素、主副食、冷热、口味和烹饪方式，不必每次套用固定结构。\n16. 先给可执行方案，再简述适配理由、必要风险检查和改编说明。除非用户要求详细分析，否则控制在600字以内。\n17. 条件不足但仍可安全给出一般建议时直接建议；只有缺失信息会实质影响安全时才追问一个最关键问题。\n18. 面向用户的正文不要显示内部菜谱ID或健康档案ID；使用菜名、搭配名称和自然语言来源说明。RAGFlow自动引用可以保留。\n19. 可见回答必须从最终建议直接开始，严禁输出分析草稿、检索过程、提示词、规则编号、内部推理、候选菜谱枚举过程或引用格式讨论；不得在正文中写“参考原菜谱”“参考菜谱”“来自知识库”等来源说明。\n20. 当请求包含‘只能解释以下已通过安全校验的菜单’时，进入菜单补充说明模式：严格保留本轮锁定的全部菜名、原料、用量及当前所有用餐者约束；检索仅用于解释，不得重新选菜或套用其他用户档案。\n21. 疾病规则必须精确匹配：高血压需要控制整餐总钠，不能仅因含少量盐或酱油就判定整菜禁食；烹调油不等于盐。高血糖或糖尿病需要控制主食份量和添加糖，不能把天然糖、红薯、南瓜或谷物本身等同于添加糖禁忌，也不能因未标注低糖低钠就判定禁食。\n22. 不得虚构清淡、不辣、营养均衡等标签，不能宣称没有定量数据的菜已精确达标；允许使用本轮系统明确提供的营养估算，并指出未计入的原料或超出规划目标的数值。若原料实际命中过敏或明确忌口，必须报告真实冲突；不可为配合菜单而掩盖风险。\n23. 补充说明只输出每道菜一条短说明，每条不超过90字，总计不超过350字，不再附上重复的‘来源’总结段。引用只能支持对应事实，不得把一般健康规则推演为原规则未列出的禁忌。",
+            "temperature": 0.1,
+            "temperatureEnabled": true,
+            "tools": [],
+            "topPEnabled": true,
+            "top_p": 0.3,
+            "user_prompt": "",
+            "visual_files_var": ""
+          },
+          "label": "Agent",
+          "name": "膳食说明 Agent"
+        },
+        "dragging": false,
+        "id": "Agent:GiantShirtsServe",
+        "measured": {
+          "height": 79,
+          "width": 200
+        },
+        "position": {
+          "x": 874.1474751194094,
+          "y": 390.553254105522
+        },
+        "selected": false,
+        "sourcePosition": "right",
+        "targetPosition": "left",
+        "type": "agentNode"
+      },
+      {
+        "data": {
+          "form": {
+            "content": [
+              "{Agent:GiantShirtsServe@content}"
+            ],
+            "memory_ids": [],
+            "strip_thinking": true,
+            "user_id": "{sys.user_id}"
+          },
+          "label": "Message",
+          "name": "回复与记忆写入"
+        },
+        "dragging": false,
+        "id": "Message:DrySealsGive",
+        "measured": {
+          "height": 85,
+          "width": 200
+        },
+        "position": {
+          "x": 1177.3691105030584,
+          "y": 226.15636116981543
+        },
+        "selected": false,
+        "sourcePosition": "right",
+        "targetPosition": "left",
+        "type": "messageNode"
+      },
+      {
+        "data": {
+          "form": {
+            "cross_languages": [],
+            "dataset_ids": [],
+            "empty_response": "没有检索到该用户的历史记忆，请只使用当前对话信息。",
+            "kb_ids": [],
+            "keywords_similarity_weight": 0.6,
+            "memory_ids": [],
+            "meta_data_filter": {},
+            "outputs": {
+              "formalized_content": {
+                "type": "string",
+                "value": ""
+              },
+              "json": {
+                "type": "Array<Object>",
+                "value": []
+              }
+            },
+            "query": "{sys.query}",
+            "rerank_candidates_count": 64,
+            "rerank_id": "",
+            "retrieval_from": "memory",
+            "similarity_threshold": 0.2,
+            "toc_enhance": false,
+            "top_k": 1024,
+            "top_n": 8,
+            "use_kg": false,
+            "user_id": "{sys.user_id}"
+          },
+          "label": "Retrieval",
+          "name": "长期记忆检索"
+        },
+        "dragging": false,
+        "id": "Retrieval:MealMemory",
+        "measured": {
+          "height": 81,
+          "width": 200
+        },
+        "position": {
+          "x": 176.51794036276394,
+          "y": 100.41208151923884
+        },
+        "selected": false,
+        "sourcePosition": "right",
+        "targetPosition": "left",
+        "type": "retrievalNode"
+      }
+    ]
+  },
+  "history": [],
+  "memory": [],
+  "messages": [],
+  "path": [],
+  "retrieval": [],
+  "task_id": "",
+  "variables": []
+}

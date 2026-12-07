@@ -2,6 +2,7 @@
 
 import argparse
 import getpass
+import mimetypes
 import os
 import re
 from pathlib import Path
@@ -73,7 +74,7 @@ def import_documents(
               if name in documents and str(doc.get("run")).upper() in PARSEABLE]
     for offset in range(0, len(missing), batch_size):
         names = missing[offset:offset + batch_size]
-        files = [("file", (name, documents[name], "text/plain")) for name in names]
+        files = [("file", (name, documents[name], mimetypes.guess_type(name)[0] or "text/plain")) for name in names]
         uploaded = api(client, "POST", path, files=files)
         by_name = {doc["name"]: doc["id"] for doc in uploaded}
         if set(names) != set(by_name):
@@ -90,15 +91,27 @@ def main() -> int:
     output.add_argument("--export-dir", type=Path, help="Write one UTF-8 document per recipe with no network access")
     output.add_argument("--dataset-id", help="Upload to an existing RAGFlow dataset using a built-in parser")
     parser.add_argument("--base-url", default="http://127.0.0.1:9380", help="RAGFlow origin, without /api/v1")
-    parser.add_argument("--limit", type=int, help="Process only the first N recipes for a trial run")
+    parser.add_argument("--input-dir", type=Path, help="Upload a restore-pack dataset directory instead of the default recipes")
+    parser.add_argument("--limit", type=int, help="Process only the first N recipes or input documents for a trial run")
     args = parser.parse_args()
     if args.limit is not None and args.limit <= 0:
         parser.error("--limit must be positive")
     if args.dataset_id and not re.fullmatch(r"[A-Za-z0-9_-]+", args.dataset_id):
         parser.error("invalid dataset ID")
 
-    catalog = RecipeCatalog.from_path(ROOT / "data/recipes.csv", ROOT / "data/recipe_metadata.json")
-    documents = recipe_documents(catalog.all()[:args.limit])
+    if args.input_dir:
+        if not args.dataset_id or not args.input_dir.is_dir():
+            parser.error("--input-dir requires an existing directory and --dataset-id")
+        inputs = sorted(
+            path for path in args.input_dir.iterdir()
+            if path.is_file() and path.suffix.lower() in {".csv", ".md", ".txt"}
+        )
+        if not inputs:
+            parser.error("no CSV, Markdown or text files found in --input-dir")
+        documents = {path.name: path.read_bytes() for path in inputs[:args.limit]}
+    else:
+        catalog = RecipeCatalog.from_path(ROOT / "data/recipes.csv", ROOT / "data/recipe_metadata.json")
+        documents = recipe_documents(catalog.all()[:args.limit])
     if args.export_dir:
         args.export_dir.mkdir(parents=True, exist_ok=True)
         for name, content in documents.items():

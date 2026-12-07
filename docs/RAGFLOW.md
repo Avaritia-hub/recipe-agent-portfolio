@@ -43,4 +43,4 @@ RAGFLOW_AGENT_ENABLED=false
 
 先在 RAGFlow 数据集的检索测试中搜索一条已解析的菜谱全名。再到食谱 Agent 的 [API 页面](http://127.0.0.1:8003/docs) 发起一次新会话，查看 `recommendation.retrieval_trace`。其中 `mode=vector` 表示通过 RAGFlow 命中了可映射的安全候选。若是 `mode=local`，用该对象中的 `fallback_reason` 检查连接、授权、数据集或候选匹配状态。
 
-当前发行包提供菜谱数据和导入工具。营养、会话和约束使用应用自带代码与数据。RAGFlow 中运行额外画布时需自行配置画布和模型。
+恢复原 RAGFlow 画布、原食谱数据集、膳食安全规则和记忆配置时，使用[整套项目恢复指南](RAGFLOW_RESTORE.md)。

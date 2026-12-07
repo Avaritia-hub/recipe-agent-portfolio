@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "upstream_ragflow_reference": "v0.25.6",
+  "workflow": {
+    "nodes": 6,
+    "edges": 5
+  },
+  "datasets": {
+    "recipes": {
+      "files": 41,
+      "rows": 1574,
+      "parser": "table"
+    },
+    "safety": {
+      "files": 1,
+      "parser": "general"
+    },
+    "profiles": {
+      "files": 1,
+      "rows": 50,
+      "synthetic": true,
+      "parser": "table"
+    }
+  },
+  "sha256": {
+    "datasets/profiles/demo-health-profiles.csv": "f6e84733f0abc9e8b5a5b3769afa812a7855bd2ce77158bff8d49eb368be79df",
+    "datasets/recipes/recipes_v12_01976e92f083_0025.csv": "c36af65a7d36a91e7ef6c129f6d30e4792029aa0ddc356ae669c6f1d0a41669d",
+    "datasets/recipes/recipes_v12_0f827b63cd65_0030.csv": "7532b4888ee78b70e950b1c5c1819ea0c9575070d695e3889f0044b7677dfcbf",
+    "datasets/recipes/recipes_v12_18716626c6ed_0011.csv": "3832c50cf6b12be329ba54fa905b1b362de158b80d2a7a6b9d592b9600801bad",
+    "datasets/recipes/recipes_v12_22231456f03e_0020.csv": "798f5530845766154a2f9228ba4eb8f0daa300d20838e46f9cb2150450fac902",
+    "datasets/recipes/recipes_v12_24629f1642b0_0026.csv": "302c42e40cf916ad310bc766840b03397f1083dde23a3db0b196c579f5905f57",
+    "datasets/recipes/recipes_v12_3a575926f1b4_0019.csv": "18d2e2d94f22256822721f05cad89d2ec453b8732fc51ec8e5c97cfe3d5ecaab",
+    "datasets/recipes/recipes_v12_3b1987c15d7a_0022.csv": "8a398be51e70b8ab4a20f5ad13cb4098c50917b1562ee5db3e8dc5de9470ef91",
+    "datasets/recipes/recipes_v12_3b1e3b45bd49_0016.csv": "50df0aa30e400ca8c1453e85d6b9bb7cc7758803168d372899eb5c56e93eaaeb",
+    "datasets/recipes/recipes_v12_3febfbec27d8_0024.csv": "33aa0c70dacdddec58d8ac1182f48aabbb5f06bc6981eab56b7c0fcbc4506e5e",
+    "datasets/recipes/recipes_v12_43281972b9d3_0039.csv": "1c5df1a2aaa0682ea3a3fa9af2d276937ad8a4038a7bb6212150f495a3411bba",
+    "datasets/recipes/recipes_v12_5028f3ee7147_0017.csv": "96d5c8ce16aa20e79a49e0df3bc978e9422c9992a52d99ed7839547eb070d47b",
+    "datasets/recipes/recipes_v12_513b08f85c97_0015.csv": "91d775b01a919479ff6d62043f09e520d1df7f9b07112e5cd069c63515963a1e",
+    "datasets/recipes/recipes_v12_55d6bf9781d9_0032.csv": "85dca27bed97f17568017f5737627f69d66f09f022948c5cfcdf05940434873e",
+    "datasets/recipes/recipes_v12_5bbe322b636b_0010.csv": "bf16e053b9a23bd5ecadc0e50610e105f05c1c71bf8ed63e68247cea5e3dea5c",
+    "datasets/recipes/recipes_v12_5de54db395f1_0036.csv": "83217fcb3a9a5e0196262ae9b8cc8dc638c27a66c83e9b397b8453689fd2b482",
+    "datasets/recipes/recipes_v12_5f0a07335077_0028.csv": "1131fee48c9ba4c17ebf0e243afcf7463b938b5dcc40b789f9499452a538e7a2",
+    "datasets/recipes/recipes_v12_675f1b330108_0014.csv": "75eeed78cebe828d494530be3746a805b79f16db6da3afa5489b41ea49b1a79c",
+    "datasets/recipes/recipes_v12_67b89fd969d9_0013.csv": "18123d05fd99a5c9b9012a49fbd6df1ef17040fc2393c6fd0af34f197a05fab8",
+    "datasets/recipes/recipes_v12_67d541641589_0035.csv": "b0e117bc2fe94527e4c5229044ae647b991c61cc89eb641ed131d138f0fcbc2a",
+    "datasets/recipes/recipes_v12_6a508b24ef2a_0023.csv": "9e337ed179acc543fcf7cdb5def12de264f115e02e6a566b7b910134509af188",
+    "datasets/recipes/recipes_v12_7ab92ba072b5_0001.csv": "108b73d03db34dde0bb11636a96b1b0fcd78f47fa3ffb1dea74ee60477133ea1",
+    "datasets/recipes/recipes_v12_7d0695888e95_0002.csv": "471357ea5af519a855ee9530c3de22aa634e8dbd00c6959ecd8d0b0f232e4de0",
+    "datasets/recipes/recipes_v12_8335c425500f_0031.csv": "f25217d1d354f3f6f7d968c8fc5645e4f3a7bceff824369618133448bf7e7e59",
+    "datasets/recipes/recipes_v12_8c4499536ff0_0005.csv": "c7fe9cdb719c169ebadabdf5ef71623759908672d7771d59a369ecc33f64a7de",
+    "datasets/recipes/recipes_v12_90b8661b262d_0034.csv": "a8db2d667a00cbe388bb8201ab8951a31fa485f9e5c315a968e4e82ad9ea8718",
+    "datasets/recipes/recipes_v12_96fd664a3a79_0029.csv": "d20987c24c5982849848f0aa15d812814eb088df51c805a4fb03b1125f6224bc",
+    "datasets/recipes/recipes_v12_a893ec09302c_0012.csv": "f4e96c98f8423d8210e4c761ca39356b4381f582b559c5ab7e578e6c15fa777c",
+    "datasets/recipes/recipes_v12_aac90142ca9f_add_0001.csv": "d2af8540757560e3f33b1e062d298fc095b2abc482e7ad9958bec1acd36a8ad5",
+    "datasets/recipes/recipes_v12_b177f00c094a_0004.csv": "a07a43ac65859c54a1b30497bde2470e69e4f23448bf9f475f5a4fb3b62bf396",
+    "datasets/recipes/recipes_v12_b32cd054052c_0007.csv": "f714c5c5be5066ba790b35e0a180780a4710a9a1c0acd657afe3c25dd142872e",
+    "datasets/recipes/recipes_v12_b7c2b8d0b630_0003.csv": "cf938587e3515b46e6b90e0414e6c5bfaa1c36e1e9045a6b3d2128c728154e75",
+    "datasets/recipes/recipes_v12_b8467083d331_0027.csv": "e4646577451179c84015bc481d52fc2880a81ab63990524d8846e5ed2740d592",
+    "datasets/recipes/recipes_v12_b935f837bfdf_0040.csv": "19a80da5d6f19920d28dacd000b5a1f8de95e2dc04f66d21c0ea2ff43295942e",
+    "datasets/recipes/recipes_v12_be9eebb3df53_0008.csv": "e10bd508ded9f33d9df7053724986adbd08e879a8ea3ad7ad4ade46af6095569",
+    "datasets/recipes/recipes_v12_c66bef0239c8_0021.csv": "bb0b99f55734c57eac0e1ae73bcdb34a213c58c3408569c43dcef39af5512ed5",
+    "datasets/recipes/recipes_v12_c74dfee153b0_0033.csv": "6f3cbfe4bca5d1a4d6a708feb605be3eab3de1435b108bd0a942fb1bfc9f7ce1",
+    "datasets/recipes/recipes_v12_db8cc7bd6acb_0006.csv": "89353b2aa5fa225e36f9b5a413ea56ea2e6b146fb48e8be0bb6abafa9f23b4f2",
+    "datasets/recipes/recipes_v12_ef2c503eacf6_0038.csv": "f094c53bf3e7c8738fbcf4a6ddfc83cb1d95b07541dd6e0142ad9f3a789e1bf7",
+    "datasets/recipes/recipes_v12_f14d28e43be5_0037.csv": "55836997d20844d6b4ffbadaf5745d3f0c6d54fcc79d90464d0ecd0f2d801031",
+    "datasets/recipes/recipes_v12_f5b587282c05_0018.csv": "13904c7e141f23f1a4b83cf0774499acdb2c54897eb931e7b8d51561a2816534",
+    "datasets/recipes/recipes_v12_f819dfd27884_0009.csv": "7a46455c50009c109158d400bee2c0d0b110102d2c832d50c10c4c2d1a2a15ed",
+    "datasets/safety/meal-safety-rules.md": "dcc36af9cda89bf3883bb0881bbe94293863895002255022beaf044718a5c3ac",
+    "graphrag-settings.json": "74f6a471a67b2d25866440202247d644f49ec77b5f836b89b74cc5abaa7df7ad",
+    "workflow.json": "6e5a653e74c46e26a469456189e65c791d4469454a8dd816c4f135839ca98a51"
+  }
+}
