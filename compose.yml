@@ -1,0 +1,19 @@
+services:
+  recipe-agent:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-8003}:8000"
+    volumes:
+      - nutrition-ledger:/app/var
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  nutrition-ledger:

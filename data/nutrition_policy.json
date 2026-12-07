@@ -1,0 +1,26 @@
+{
+  "version": "planning-policy-2026-11-22-v1",
+  "purpose": "可审计的膳食筛选和工程参考目标；不作疾病诊断、治疗或临床适用性结论",
+  "sources": {
+    "sodium_general": "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction",
+    "sodium_dash": "https://www.nhlbi.nih.gov/health/dash/living-with-dash",
+    "energy_equation": "https://pubmed.ncbi.nlm.nih.gov/2305711/",
+    "food_composition": "https://fdc.nal.usda.gov/download-datasets/"
+  },
+  "targets": {
+    "daily_energy_fallback_kcal": {"value": 2000, "status": "engineering_reference_not_personal_prescription"},
+    "meal_fractions": {"早餐": 0.25, "午餐": 0.35, "晚餐": 0.3, "加餐": 0.1, "夜宵": 0.1},
+    "sodium_general_mg": {"value": 2000, "source": "sodium_general", "meaning": "日上限参考，不是应达到的摄入量"},
+    "sodium_sensitive_mg": {"value": 1500, "source": "sodium_dash", "status": "conservative_project_screening_rule_requires_professional_review"},
+    "protein_fat_carbohydrate": {"status": "project_heuristics_requires_review", "daily_protein_g_per_kg": 0.8, "elderly_daily_protein_g_per_kg": 1.0, "fat_energy_fraction": 0.25, "carbohydrate_energy_fraction": 0.55},
+    "sugar": {"status": "total_sugar_and_free_sugar_are_different_not_used_as_clinical_limit", "legacy_reference_g": 25}
+  },
+  "disease_rules": {
+    "高血压": "排除腌制高盐食材，含钠调料未知时拒绝完成控钠核验；已知钠的部分和可用于拒绝已超限菜品",
+    "高血糖/糖尿病": "原项目的保守添加糖排除策略；不得把天然糖或所有碳水列作禁忌；需要营养专业人员复核",
+    "高尿酸/痛风": "原项目的内脏/浓肉汤/酒精筛选策略；不是完整低嘌呤处方，缺少嘌呤成分时不显示数值",
+    "其他健康情况": "若无审核规则只记录并明确限制，不宣称完成疾病适用性验证"
+  },
+  "portion_basis": "原始CSV无份数时servings保留null；仅在规划比较中使用非水定量原料350g/份的工程假设（1～12份），儿童0.65、70岁以上0.85，其余1；不能视为实际摄入或量化配餐处方",
+  "review_status": "pending_professional_review"
+}

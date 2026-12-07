@@ -1,0 +1,8 @@
+{
+  "version":"engineering-preference-20261125-v1",
+  "status":"project_reference_pending_nutrition_professional_review",
+  "meaning":"工程排序参考，非食品标签标准、疾病目标或临床处方",
+  "高蛋白":{"field":"protein_g","comparison":"at_least","value":25,"basis":"per_person_meal_allocated_servings"},
+  "低脂":{"field":"fat_g","comparison":"at_most","value":20,"basis":"per_person_meal_allocated_servings"},
+  "减脂":{"field":"fat_g","comparison":"at_most","value":20,"basis":"per_person_meal_allocated_servings"}
+}

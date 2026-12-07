@@ -1,0 +1,8 @@
+{
+  "profiles": [
+    {
+      "id": "demo-guest",
+      "name": "演示用餐者"
+    }
+  ]
+}

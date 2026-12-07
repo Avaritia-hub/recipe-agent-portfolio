@@ -1,0 +1,14 @@
+{
+  "version":"nutrition-factors-20261125-v1",
+  "sources":{
+    "retention":"https://www.ars.usda.gov/arsuserfiles/80400530/pdf/retn06.pdf",
+    "edible_portion":"https://fdc.nal.usda.gov/Foundation_Foods_Documentation/",
+    "yield":"https://www.ars.usda.gov/research/publications/publication/?seqNo115=287023"
+  },
+  "density":{},
+  "edible_fraction":{},
+  "retention_by_food_method":{},
+  "yield_by_recipe":{},
+  "recipe_overrides":{},
+  "note":"尚无经逐食物/做法匹配的因子；空项保持未知。recipe_overrides须含recipe_fingerprint、reviewer、source_url，保留人工覆盖记录且不得覆盖原文明确值。"
+}

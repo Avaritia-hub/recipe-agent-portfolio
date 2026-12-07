@@ -1,0 +1,2180 @@
+{
+  "version": "USDA-SR-Legacy-2018-04-extract-v2",
+  "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+  "archive_sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+  "basis": "100g edible portion",
+  "retrieved_date": "2026-11-22",
+  "foods": {
+    "水": {
+      "fdc_id": 173647,
+      "description": "Beverages, water, tap, drinking",
+      "source_url": "https://fdc.nal.usda.gov/food-details/173647/nutrients",
+      "nutrients": {
+        "fat_g": 0.0,
+        "carbohydrate_g": 0.0,
+        "calories_kcal": 0.0,
+        "protein_g": 0.0,
+        "sodium_mg": 4.0,
+        "sugar_g": 0.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "fl oz",
+          "gram_weight": "29.6",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "serving 8 fl oz",
+          "gram_weight": "237",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "liter",
+          "gram_weight": "1000",
+          "portion_description": ""
+        }
+      ]
+    },
+    "盐": {
+      "fdc_id": 173468,
+      "description": "Salt, table",
+      "source_url": "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+      "nutrients": {
+        "sodium_mg": 38758.0,
+        "protein_g": 0.0,
+        "fat_g": 0.0,
+        "carbohydrate_g": 0.0,
+        "calories_kcal": 0.0,
+        "sugar_g": 0.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tsp",
+          "gram_weight": "6",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "18",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "292",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "dash",
+          "gram_weight": "0.4",
+          "portion_description": ""
+        }
+      ]
+    },
+    "鸡蛋": {
+      "fdc_id": 171287,
+      "description": "Egg, whole, raw, fresh",
+      "source_url": "https://fdc.nal.usda.gov/food-details/171287/nutrients",
+      "nutrients": {
+        "calories_kcal": 143.0,
+        "protein_g": 12.56,
+        "sodium_mg": 142.0,
+        "sugar_g": 0.37,
+        "fat_g": 9.51,
+        "carbohydrate_g": 0.72
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "large",
+          "gram_weight": "50",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "extra large",
+          "gram_weight": "56",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "jumbo",
+          "gram_weight": "63",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup (4.86 large eggs)",
+          "gram_weight": "243",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "medium",
+          "gram_weight": "44",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "small",
+          "gram_weight": "38",
+          "portion_description": ""
+        }
+      ]
+    },
+    "鸡胸肉": {
+      "fdc_id": 171077,
+      "description": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+      "nutrients": {
+        "fat_g": 2.62,
+        "calories_kcal": 120.0,
+        "sodium_mg": 45.0,
+        "protein_g": 22.5,
+        "sugar_g": 0.0,
+        "carbohydrate_g": 0.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "4",
+          "measure_unit_id": "9999",
+          "modifier": "oz",
+          "gram_weight": "113",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "piece",
+          "gram_weight": "272",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "package",
+          "gram_weight": "926",
+          "portion_description": ""
+        }
+      ]
+    },
+    "豆腐": {
+      "fdc_id": 172476,
+      "description": "Tofu, raw, regular, prepared with calcium sulfate",
+      "source_url": "https://fdc.nal.usda.gov/food-details/172476/nutrients",
+      "nutrients": {
+        "sugar_g": 0.62,
+        "carbohydrate_g": 1.87,
+        "fat_g": 4.78,
+        "calories_kcal": 76.0,
+        "protein_g": 8.08,
+        "sodium_mg": 7.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "0.5",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "124",
+          "portion_description": ""
+        },
+        {
+          "amount": "0.25",
+          "measure_unit_id": "9999",
+          "modifier": "block",
+          "gram_weight": "116",
+          "portion_description": ""
+        }
+      ]
+    },
+    "小麦面粉": {
+      "fdc_id": 168894,
+      "description": "Wheat flour, white, all-purpose, enriched, bleached",
+      "source_url": "https://fdc.nal.usda.gov/food-details/168894/nutrients",
+      "nutrients": {
+        "sodium_mg": 2.0,
+        "protein_g": 10.33,
+        "fat_g": 0.98,
+        "carbohydrate_g": 76.31,
+        "calories_kcal": 364.0,
+        "sugar_g": 0.27
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "125",
+          "portion_description": ""
+        }
+      ]
+    },
+    "西葫芦": {
+      "fdc_id": 169291,
+      "description": "Squash, summer, zucchini, includes skin, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169291/nutrients",
+      "nutrients": {
+        "sugar_g": 2.5,
+        "fat_g": 0.32,
+        "carbohydrate_g": 3.11,
+        "calories_kcal": 17.0,
+        "sodium_mg": 8.0,
+        "protein_g": 1.21
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, chopped",
+          "gram_weight": "124",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, sliced",
+          "gram_weight": "113",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "large",
+          "gram_weight": "323",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "medium",
+          "gram_weight": "196",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "slice",
+          "gram_weight": "9.9",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "small",
+          "gram_weight": "118",
+          "portion_description": ""
+        }
+      ]
+    },
+    "菜花": {
+      "fdc_id": 169986,
+      "description": "Cauliflower, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+      "nutrients": {
+        "carbohydrate_g": 4.97,
+        "calories_kcal": 25.0,
+        "protein_g": 1.92,
+        "sugar_g": 1.91,
+        "sodium_mg": 30.0,
+        "fat_g": 0.28
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup chopped (1/2\" pieces)",
+          "gram_weight": "107",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "floweret",
+          "gram_weight": "13",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "head large (6-7\" dia.)",
+          "gram_weight": "840",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "head medium (5-6\" dia.)",
+          "gram_weight": "588",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "head small (4\" dia.)",
+          "gram_weight": "265",
+          "portion_description": ""
+        }
+      ]
+    },
+    "番茄": {
+      "fdc_id": 170457,
+      "description": "Tomatoes, red, ripe, raw, year round average",
+      "source_url": "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+      "nutrients": {
+        "sugar_g": 2.63,
+        "carbohydrate_g": 3.89,
+        "calories_kcal": 18.0,
+        "fat_g": 0.2,
+        "sodium_mg": 5.0,
+        "protein_g": 0.88
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup cherry tomatoes",
+          "gram_weight": "149",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, chopped or sliced",
+          "gram_weight": "180",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "Italian tomato",
+          "gram_weight": "62",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cherry",
+          "gram_weight": "17",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "large whole (3\" dia)",
+          "gram_weight": "182",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "medium whole (2-3/5\" dia)",
+          "gram_weight": "123",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "slice, medium (1/4\" thick)",
+          "gram_weight": "20",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "plum tomato",
+          "gram_weight": "62",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "small whole (2-2/5\" dia)",
+          "gram_weight": "91",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "slice, thick/large (1/2\" thick)",
+          "gram_weight": "27",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "wedge (1/4 of medium tomato)",
+          "gram_weight": "31",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "slice, thin/small",
+          "gram_weight": "15",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "NLEA serving",
+          "gram_weight": "148",
+          "portion_description": ""
+        }
+      ]
+    },
+    "米饭": {
+      "fdc_id": 169757,
+      "description": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169757/nutrients",
+      "nutrients": {
+        "sugar_g": 0.05,
+        "fat_g": 0.28,
+        "carbohydrate_g": 28.17,
+        "calories_kcal": 130.0,
+        "protein_g": 2.69,
+        "sodium_mg": 1.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "158",
+          "portion_description": ""
+        }
+      ]
+    },
+    "大米": {
+      "fdc_id": 169756,
+      "description": "Rice, white, long-grain, regular, raw, unenriched",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169756/nutrients",
+      "nutrients": {
+        "sugar_g": 0.12,
+        "protein_g": 7.13,
+        "sodium_mg": 5.0,
+        "fat_g": 0.66,
+        "carbohydrate_g": 79.95,
+        "calories_kcal": 365.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "185",
+          "portion_description": ""
+        }
+      ]
+    },
+    "西兰花": {
+      "fdc_id": 170379,
+      "description": "Broccoli, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/170379/nutrients",
+      "nutrients": {
+        "sugar_g": 1.7,
+        "carbohydrate_g": 6.64,
+        "calories_kcal": 34.0,
+        "fat_g": 0.37,
+        "protein_g": 2.82,
+        "sodium_mg": 33.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup chopped",
+          "gram_weight": "91",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "bunch",
+          "gram_weight": "608",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "spear (about 5\" long)",
+          "gram_weight": "31",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "stalk",
+          "gram_weight": "151",
+          "portion_description": ""
+        },
+        {
+          "amount": "0.5",
+          "measure_unit_id": "9999",
+          "modifier": "cup, chopped or diced",
+          "gram_weight": "44",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "NLEA serving",
+          "gram_weight": "148",
+          "portion_description": ""
+        }
+      ]
+    },
+    "菠菜": {
+      "fdc_id": 168462,
+      "description": "Spinach, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+      "nutrients": {
+        "protein_g": 2.86,
+        "sodium_mg": 79.0,
+        "sugar_g": 0.42,
+        "fat_g": 0.39,
+        "carbohydrate_g": 3.63,
+        "calories_kcal": 23.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "30",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "bunch",
+          "gram_weight": "340",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "leaf",
+          "gram_weight": "10",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "package (10 oz)",
+          "gram_weight": "284",
+          "portion_description": ""
+        }
+      ]
+    },
+    "土豆": {
+      "fdc_id": 170026,
+      "description": "Potatoes, flesh and skin, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+      "nutrients": {
+        "fat_g": 0.09,
+        "calories_kcal": 77.0,
+        "sodium_mg": 6.0,
+        "protein_g": 2.05,
+        "carbohydrate_g": 17.49,
+        "sugar_g": 0.82
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "0.5",
+          "measure_unit_id": "9999",
+          "modifier": "cup, diced",
+          "gram_weight": "75",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "Potato large (3\" to 4-1/4\" dia)",
+          "gram_weight": "369",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "Potato medium (2-1/4\" to 3-1/4\" dia)",
+          "gram_weight": "213",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "Potato small (1-3/4\" to 2-1/2\" dia)",
+          "gram_weight": "170",
+          "portion_description": ""
+        }
+      ]
+    },
+    "胡萝卜": {
+      "fdc_id": 170393,
+      "description": "Carrots, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/170393/nutrients",
+      "nutrients": {
+        "sodium_mg": 69.0,
+        "protein_g": 0.93,
+        "fat_g": 0.24,
+        "sugar_g": 4.74,
+        "carbohydrate_g": 9.58,
+        "calories_kcal": 41.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup chopped",
+          "gram_weight": "128",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup grated",
+          "gram_weight": "110",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup strips or slices",
+          "gram_weight": "122",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "large (7-1/4\" to 8-/1/2\" long)",
+          "gram_weight": "72",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "medium",
+          "gram_weight": "61",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "small (5-1/2\" long)",
+          "gram_weight": "50",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "slice",
+          "gram_weight": "3",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "strip large (3\" long)",
+          "gram_weight": "7",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "strip medium",
+          "gram_weight": "4",
+          "portion_description": ""
+        }
+      ]
+    },
+    "黄瓜": {
+      "fdc_id": 168409,
+      "description": "Cucumber, with peel, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/168409/nutrients",
+      "nutrients": {
+        "carbohydrate_g": 3.63,
+        "calories_kcal": 15.0,
+        "sugar_g": 1.67,
+        "sodium_mg": 2.0,
+        "fat_g": 0.11,
+        "protein_g": 0.65
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "0.5",
+          "measure_unit_id": "9999",
+          "modifier": "cup slices",
+          "gram_weight": "52",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cucumber (8-1/4\")",
+          "gram_weight": "301",
+          "portion_description": ""
+        }
+      ]
+    },
+    "香菇": {
+      "fdc_id": 169242,
+      "description": "Mushrooms, shiitake, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169242/nutrients",
+      "nutrients": {
+        "sugar_g": 2.38,
+        "fat_g": 0.49,
+        "sodium_mg": 9.0,
+        "protein_g": 2.24,
+        "carbohydrate_g": 6.79,
+        "calories_kcal": 34.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "piece whole",
+          "gram_weight": "19",
+          "portion_description": ""
+        }
+      ]
+    },
+    "食用油": {
+      "fdc_id": 171411,
+      "description": "Oil, soybean, salad or cooking",
+      "source_url": "https://fdc.nal.usda.gov/food-details/171411/nutrients",
+      "nutrients": {
+        "sodium_mg": 0.0,
+        "protein_g": 0.0,
+        "fat_g": 100.0,
+        "carbohydrate_g": 0.0,
+        "calories_kcal": 884.0,
+        "sugar_g": 0.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "13.6",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "218",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tsp",
+          "gram_weight": "4.5",
+          "portion_description": ""
+        }
+      ]
+    },
+    "白糖": {
+      "fdc_id": 169655,
+      "description": "Sugars, granulated",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+      "nutrients": {
+        "protein_g": 0.0,
+        "sodium_mg": 1.0,
+        "fat_g": 0.0,
+        "calories_kcal": 387.0,
+        "sugar_g": 99.8,
+        "carbohydrate_g": 99.98
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "serving packet",
+          "gram_weight": "2.8",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tsp",
+          "gram_weight": "4.2",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "200",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "serving 1 cube",
+          "gram_weight": "2.3",
+          "portion_description": ""
+        }
+      ]
+    },
+    "酱油": {
+      "fdc_id": 174277,
+      "description": "Soy sauce made from soy and wheat (shoyu)",
+      "source_url": "https://fdc.nal.usda.gov/food-details/174277/nutrients",
+      "nutrients": {
+        "fat_g": 0.57,
+        "carbohydrate_g": 4.93,
+        "sugar_g": 0.4,
+        "protein_g": 8.14,
+        "sodium_mg": 5493.0,
+        "calories_kcal": 53.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "16",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tsp",
+          "gram_weight": "5.3",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "255",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "individual packet",
+          "gram_weight": "8.9",
+          "portion_description": ""
+        }
+      ]
+    },
+    "蚝油": {
+      "fdc_id": 174529,
+      "description": "Sauce, oyster, ready-to-serve",
+      "source_url": "https://fdc.nal.usda.gov/food-details/174529/nutrients",
+      "nutrients": {
+        "protein_g": 1.35,
+        "sodium_mg": 2733.0,
+        "fat_g": 0.25,
+        "carbohydrate_g": 10.92,
+        "calories_kcal": 51.0,
+        "sugar_g": 0.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "18",
+          "portion_description": ""
+        }
+      ]
+    },
+    "淀粉": {
+      "fdc_id": 169698,
+      "description": "Cornstarch",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169698/nutrients",
+      "nutrients": {
+        "sugar_g": 0.0,
+        "fat_g": 0.05,
+        "carbohydrate_g": 91.27,
+        "calories_kcal": 381.0,
+        "protein_g": 0.26,
+        "sodium_mg": 9.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "128",
+          "portion_description": ""
+        }
+      ]
+    },
+    "黄油": {
+      "fdc_id": 173430,
+      "description": "Butter, without salt",
+      "source_url": "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+      "nutrients": {
+        "sugar_g": 0.06,
+        "calories_kcal": 717.0,
+        "fat_g": 81.11,
+        "carbohydrate_g": 0.06,
+        "protein_g": 0.85,
+        "sodium_mg": 11.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "pat (1\" sq, 1/3\" high)",
+          "gram_weight": "5",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "14.2",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "227",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "stick",
+          "gram_weight": "113",
+          "portion_description": ""
+        }
+      ]
+    },
+    "奶油": {
+      "fdc_id": 170859,
+      "description": "Cream, fluid, heavy whipping",
+      "source_url": "https://fdc.nal.usda.gov/food-details/170859/nutrients",
+      "nutrients": {
+        "fat_g": 36.08,
+        "calories_kcal": 340.0,
+        "sugar_g": 2.92,
+        "sodium_mg": 27.0,
+        "protein_g": 2.84,
+        "carbohydrate_g": 2.84
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, whipped",
+          "gram_weight": "120",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, fluid (yields 2 cups whipped)",
+          "gram_weight": "238",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "15",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "fl oz",
+          "gram_weight": "29.8",
+          "portion_description": ""
+        }
+      ]
+    },
+    "洋葱": {
+      "fdc_id": 170000,
+      "description": "Onions, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+      "nutrients": {
+        "sugar_g": 4.24,
+        "fat_g": 0.1,
+        "carbohydrate_g": 9.34,
+        "calories_kcal": 40.0,
+        "protein_g": 1.1,
+        "sodium_mg": 4.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, chopped",
+          "gram_weight": "160",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, sliced",
+          "gram_weight": "115",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp chopped",
+          "gram_weight": "10",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "large",
+          "gram_weight": "150",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "slice, large (1/4\" thick)",
+          "gram_weight": "38",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "medium (2-1/2\" dia)",
+          "gram_weight": "110",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "slice, medium (1/8\" thick)",
+          "gram_weight": "14",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "small",
+          "gram_weight": "70",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "slice, thin",
+          "gram_weight": "9",
+          "portion_description": ""
+        },
+        {
+          "amount": "10",
+          "measure_unit_id": "9999",
+          "modifier": "rings",
+          "gram_weight": "60",
+          "portion_description": ""
+        }
+      ]
+    },
+    "芝麻": {
+      "fdc_id": 170150,
+      "description": "Seeds, sesame seeds, whole, dried",
+      "source_url": "https://fdc.nal.usda.gov/food-details/170150/nutrients",
+      "nutrients": {
+        "sugar_g": 0.3,
+        "protein_g": 17.73,
+        "sodium_mg": 11.0,
+        "fat_g": 49.67,
+        "carbohydrate_g": 23.45,
+        "calories_kcal": 573.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "144",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "9",
+          "portion_description": ""
+        }
+      ]
+    },
+    "五花肉": {
+      "fdc_id": 167812,
+      "description": "Pork, fresh, belly, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/167812/nutrients",
+      "nutrients": {
+        "sugar_g": 0.0,
+        "fat_g": 53.01,
+        "carbohydrate_g": 0.0,
+        "calories_kcal": 518.0,
+        "sodium_mg": 32.0,
+        "protein_g": 9.34
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "4",
+          "measure_unit_id": "9999",
+          "modifier": "oz",
+          "gram_weight": "113",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "lb",
+          "gram_weight": "453.6",
+          "portion_description": ""
+        }
+      ]
+    },
+    "面条": {
+      "fdc_id": 169731,
+      "description": "Noodles, egg, dry, enriched",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169731/nutrients",
+      "nutrients": {
+        "carbohydrate_g": 71.27,
+        "calories_kcal": 384.0,
+        "sodium_mg": 21.0,
+        "protein_g": 14.16,
+        "fat_g": 4.44,
+        "sugar_g": 1.88
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "38",
+          "portion_description": ""
+        },
+        {
+          "amount": "2",
+          "measure_unit_id": "9999",
+          "modifier": "oz",
+          "gram_weight": "57",
+          "portion_description": ""
+        }
+      ]
+    },
+    "玉米": {
+      "fdc_id": 169998,
+      "description": "Corn, sweet, yellow, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169998/nutrients",
+      "nutrients": {
+        "sodium_mg": 15.0,
+        "protein_g": 3.27,
+        "fat_g": 1.35,
+        "sugar_g": 6.26,
+        "carbohydrate_g": 18.7,
+        "calories_kcal": 86.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "145",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "ear, large (7-3/4\" to 9\" long) yields",
+          "gram_weight": "143",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "ear, medium (6-3/4\" to 7-1/2\" long) yields",
+          "gram_weight": "102",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "ear, small (5-1/2\" to 6-1/2\" long)",
+          "gram_weight": "73",
+          "portion_description": ""
+        }
+      ]
+    },
+    "燕麦": {
+      "fdc_id": 169705,
+      "description": "Oats (Includes foods for USDA's Food Distribution Program)",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169705/nutrients",
+      "nutrients": {
+        "sodium_mg": 2.0,
+        "protein_g": 16.89,
+        "fat_g": 6.9,
+        "carbohydrate_g": 66.27,
+        "calories_kcal": 389.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "156",
+          "portion_description": ""
+        }
+      ]
+    },
+    "南瓜": {
+      "fdc_id": 168448,
+      "description": "Pumpkin, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/168448/nutrients",
+      "nutrients": {
+        "carbohydrate_g": 6.5,
+        "calories_kcal": 26.0,
+        "sugar_g": 2.76,
+        "fat_g": 0.1,
+        "protein_g": 1.0,
+        "sodium_mg": 1.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup (1\" cubes)",
+          "gram_weight": "116",
+          "portion_description": ""
+        }
+      ]
+    },
+    "包菜": {
+      "fdc_id": 169975,
+      "description": "Cabbage, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169975/nutrients",
+      "nutrients": {
+        "fat_g": 0.1,
+        "carbohydrate_g": 5.8,
+        "calories_kcal": 25.0,
+        "sugar_g": 3.2,
+        "protein_g": 1.28,
+        "sodium_mg": 18.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, chopped",
+          "gram_weight": "89",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, shredded",
+          "gram_weight": "70",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "head, large (about 7\" dia)",
+          "gram_weight": "1248",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "leaf, large",
+          "gram_weight": "33",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "head, medium (about 5-3/4\" dia)",
+          "gram_weight": "908",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "leaf, medium",
+          "gram_weight": "23",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "head, small (about 4-1/2\" dia)",
+          "gram_weight": "714",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "leaf",
+          "gram_weight": "15",
+          "portion_description": ""
+        }
+      ]
+    },
+    "芹菜": {
+      "fdc_id": 169988,
+      "description": "Celery, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169988/nutrients",
+      "nutrients": {
+        "calories_kcal": 14.0,
+        "carbohydrate_g": 2.97,
+        "fat_g": 0.17,
+        "sugar_g": 1.34,
+        "sodium_mg": 80.0,
+        "protein_g": 0.69
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup chopped",
+          "gram_weight": "101",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "NLEA serving",
+          "gram_weight": "110",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "7.5",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "stalk, large (11\"-12\" long)",
+          "gram_weight": "64",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "stalk, medium (7-1/2\" - 8\" long)",
+          "gram_weight": "40",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "stalk, small (5\" long)",
+          "gram_weight": "17",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "strip (4\" long)",
+          "gram_weight": "4",
+          "portion_description": ""
+        }
+      ]
+    },
+    "青椒": {
+      "fdc_id": 170427,
+      "description": "Peppers, sweet, green, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/170427/nutrients",
+      "nutrients": {
+        "fat_g": 0.17,
+        "protein_g": 0.86,
+        "sodium_mg": 3.0,
+        "carbohydrate_g": 4.64,
+        "calories_kcal": 20.0,
+        "sugar_g": 2.4
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, chopped",
+          "gram_weight": "149",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, sliced",
+          "gram_weight": "92",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "9.3",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "large (2-1/4 per lb, approx 3-3/4\" long, 3\" dia)",
+          "gram_weight": "164",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "medium (approx 2-3/4\" long, 2-1/2\" dia)",
+          "gram_weight": "119",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "ring (3\" dia, 1/4\" thick)",
+          "gram_weight": "10",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "small",
+          "gram_weight": "74",
+          "portion_description": ""
+        },
+        {
+          "amount": "10",
+          "measure_unit_id": "9999",
+          "modifier": "strips",
+          "gram_weight": "27",
+          "portion_description": ""
+        }
+      ]
+    },
+    "茄子": {
+      "fdc_id": 169228,
+      "description": "Eggplant, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169228/nutrients",
+      "nutrients": {
+        "sugar_g": 3.53,
+        "fat_g": 0.18,
+        "carbohydrate_g": 5.88,
+        "calories_kcal": 25.0,
+        "sodium_mg": 2.0,
+        "protein_g": 0.98
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, cubes",
+          "gram_weight": "82",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "eggplant, peeled (yield from 1-1/4 lb)",
+          "gram_weight": "458",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "eggplant, unpeeled (approx 1-1/4 lb)",
+          "gram_weight": "548",
+          "portion_description": ""
+        }
+      ]
+    },
+    "豆角": {
+      "fdc_id": 169961,
+      "description": "Beans, snap, green, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169961/nutrients",
+      "nutrients": {
+        "fat_g": 0.22,
+        "sugar_g": 3.26,
+        "protein_g": 1.83,
+        "sodium_mg": 6.0,
+        "carbohydrate_g": 6.97,
+        "calories_kcal": 31.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup 1/2\" pieces",
+          "gram_weight": "100",
+          "portion_description": ""
+        },
+        {
+          "amount": "10",
+          "measure_unit_id": "9999",
+          "modifier": "beans (4\" long)",
+          "gram_weight": "55",
+          "portion_description": ""
+        }
+      ]
+    },
+    "红薯": {
+      "fdc_id": 168482,
+      "description": "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",
+      "source_url": "https://fdc.nal.usda.gov/food-details/168482/nutrients",
+      "nutrients": {
+        "sugar_g": 4.18,
+        "carbohydrate_g": 20.12,
+        "calories_kcal": 86.0,
+        "sodium_mg": 55.0,
+        "fat_g": 0.05,
+        "protein_g": 1.57
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, cubes",
+          "gram_weight": "133",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "sweetpotato, 5\" long",
+          "gram_weight": "130",
+          "portion_description": ""
+        }
+      ]
+    },
+    "豌豆": {
+      "fdc_id": 170419,
+      "description": "Peas, green, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/170419/nutrients",
+      "nutrients": {
+        "carbohydrate_g": 14.45,
+        "calories_kcal": 81.0,
+        "sugar_g": 5.67,
+        "protein_g": 5.42,
+        "sodium_mg": 5.0,
+        "fat_g": 0.4
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "145",
+          "portion_description": ""
+        }
+      ]
+    },
+    "芝士": {
+      "fdc_id": 173414,
+      "description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+      "source_url": "https://fdc.nal.usda.gov/food-details/173414/nutrients",
+      "nutrients": {
+        "carbohydrate_g": 3.37,
+        "calories_kcal": 403.0,
+        "protein_g": 22.87,
+        "fat_g": 33.31,
+        "sugar_g": 0.48,
+        "sodium_mg": 653.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, diced",
+          "gram_weight": "132",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, melted",
+          "gram_weight": "244",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup, shredded",
+          "gram_weight": "113",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "oz",
+          "gram_weight": "28.35",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cubic inch",
+          "gram_weight": "17",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "slice (1 oz)",
+          "gram_weight": "28",
+          "portion_description": ""
+        }
+      ]
+    },
+    "醋": {
+      "fdc_id": 173469,
+      "description": "Vinegar, cider",
+      "source_url": "https://fdc.nal.usda.gov/food-details/173469/nutrients",
+      "nutrients": {
+        "fat_g": 0.0,
+        "protein_g": 0.0,
+        "carbohydrate_g": 0.93,
+        "calories_kcal": 21.0,
+        "sugar_g": 0.4,
+        "sodium_mg": 5.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "14.9",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "239",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tsp",
+          "gram_weight": "5",
+          "portion_description": ""
+        }
+      ]
+    },
+    "鸡翅": {
+      "fdc_id": 172390,
+      "description": "Chicken, broilers or fryers, wing, meat and skin, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/172390/nutrients",
+      "nutrients": {
+        "sodium_mg": 84.0,
+        "protein_g": 17.52,
+        "calories_kcal": 191.0,
+        "sugar_g": 0.0,
+        "carbohydrate_g": 0.0,
+        "fat_g": 12.85
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "4",
+          "measure_unit_id": "9999",
+          "modifier": "oz",
+          "gram_weight": "113",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "piece",
+          "gram_weight": "107",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "package",
+          "gram_weight": "1150",
+          "portion_description": ""
+        }
+      ]
+    },
+    "牛肉": {
+      "fdc_id": 174030,
+      "description": "Beef, ground, 90% lean meat / 10% fat, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/174030/nutrients",
+      "nutrients": {
+        "fat_g": 10.0,
+        "carbohydrate_g": 0.0,
+        "sugar_g": 0.0,
+        "protein_g": 20.0,
+        "sodium_mg": 66.0,
+        "calories_kcal": 176.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "4",
+          "measure_unit_id": "9999",
+          "modifier": "oz",
+          "gram_weight": "113",
+          "portion_description": ""
+        }
+      ]
+    },
+    "鱼": {
+      "fdc_id": 175176,
+      "description": "Fish, tilapia, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/175176/nutrients",
+      "nutrients": {
+        "fat_g": 1.7,
+        "protein_g": 20.08,
+        "sodium_mg": 52.0,
+        "sugar_g": 0.0,
+        "carbohydrate_g": 0.0,
+        "calories_kcal": 96.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "fillet",
+          "gram_weight": "116",
+          "portion_description": ""
+        }
+      ]
+    },
+    "虾": {
+      "fdc_id": 175179,
+      "description": "Crustaceans, shrimp, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/175179/nutrients",
+      "nutrients": {
+        "fat_g": 0.51,
+        "carbohydrate_g": 0.0,
+        "calories_kcal": 85.0,
+        "protein_g": 20.1,
+        "sodium_mg": 119.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "3",
+          "measure_unit_id": "9999",
+          "modifier": "oz",
+          "gram_weight": "85",
+          "portion_description": ""
+        }
+      ]
+    },
+    "姜": {
+      "fdc_id": 169231,
+      "description": "Ginger root, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+      "nutrients": {
+        "sugar_g": 1.7,
+        "fat_g": 0.75,
+        "sodium_mg": 13.0,
+        "protein_g": 1.82,
+        "carbohydrate_g": 17.77,
+        "calories_kcal": 80.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tsp",
+          "gram_weight": "2",
+          "portion_description": ""
+        },
+        {
+          "amount": "0.25",
+          "measure_unit_id": "9999",
+          "modifier": "cup slices (1\" dia)",
+          "gram_weight": "24",
+          "portion_description": ""
+        },
+        {
+          "amount": "5",
+          "measure_unit_id": "9999",
+          "modifier": "slices (1\" dia)",
+          "gram_weight": "11",
+          "portion_description": ""
+        }
+      ]
+    },
+    "蒜": {
+      "fdc_id": 169230,
+      "description": "Garlic, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+      "nutrients": {
+        "carbohydrate_g": 33.06,
+        "calories_kcal": 149.0,
+        "sugar_g": 1.0,
+        "sodium_mg": 17.0,
+        "protein_g": 6.36,
+        "fat_g": 0.5
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "136",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tsp",
+          "gram_weight": "2.8",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "clove",
+          "gram_weight": "3",
+          "portion_description": ""
+        },
+        {
+          "amount": "3",
+          "measure_unit_id": "9999",
+          "modifier": "cloves",
+          "gram_weight": "9",
+          "portion_description": ""
+        }
+      ]
+    },
+    "生菜": {
+      "fdc_id": 169249,
+      "description": "Lettuce, green leaf, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169249/nutrients",
+      "nutrients": {
+        "sugar_g": 0.78,
+        "carbohydrate_g": 2.87,
+        "calories_kcal": 15.0,
+        "protein_g": 1.36,
+        "sodium_mg": 28.0,
+        "fat_g": 0.15
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup shredded",
+          "gram_weight": "36",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "head",
+          "gram_weight": "360",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "leaf inner",
+          "gram_weight": "4.8",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "leaf outer",
+          "gram_weight": "24",
+          "portion_description": ""
+        }
+      ]
+    },
+    "蜂蜜": {
+      "fdc_id": 169640,
+      "description": "Honey",
+      "source_url": "https://fdc.nal.usda.gov/food-details/169640/nutrients",
+      "nutrients": {
+        "protein_g": 0.3,
+        "sodium_mg": 4.0,
+        "fat_g": 0.0,
+        "carbohydrate_g": 82.4,
+        "calories_kcal": 304.0,
+        "sugar_g": 82.12
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "339",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "21",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "packet (0.5 oz)",
+          "gram_weight": "14",
+          "portion_description": ""
+        }
+      ]
+    },
+    "牛奶": {
+      "fdc_id": 171265,
+      "description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "source_url": "https://fdc.nal.usda.gov/food-details/171265/nutrients",
+      "nutrients": {
+        "fat_g": 3.25,
+        "sugar_g": 5.05,
+        "carbohydrate_g": 4.8,
+        "calories_kcal": 61.0,
+        "sodium_mg": 43.0,
+        "protein_g": 3.15
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "244",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "fl oz",
+          "gram_weight": "30.5",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "tbsp",
+          "gram_weight": "15",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "quart",
+          "gram_weight": "976",
+          "portion_description": ""
+        }
+      ]
+    },
+    "蛋清": {
+      "fdc_id": 172183,
+      "description": "Egg, white, raw, fresh",
+      "source_url": "https://fdc.nal.usda.gov/food-details/172183/nutrients",
+      "nutrients": {
+        "sugar_g": 0.71,
+        "sodium_mg": 166.0,
+        "protein_g": 10.9,
+        "fat_g": 0.17,
+        "calories_kcal": 52.0,
+        "carbohydrate_g": 0.73
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "large",
+          "gram_weight": "33",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "243",
+          "portion_description": ""
+        }
+      ]
+    },
+    "蛋黄": {
+      "fdc_id": 172184,
+      "description": "Egg, yolk, raw, fresh",
+      "source_url": "https://fdc.nal.usda.gov/food-details/172184/nutrients",
+      "nutrients": {
+        "sugar_g": 0.56,
+        "fat_g": 26.54,
+        "protein_g": 15.86,
+        "sodium_mg": 48.0,
+        "carbohydrate_g": 3.59,
+        "calories_kcal": 322.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "large",
+          "gram_weight": "17",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "243",
+          "portion_description": ""
+        }
+      ]
+    },
+    "鸡腿": {
+      "fdc_id": 172385,
+      "description": "Chicken, broilers or fryers, thigh, meat and skin, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/172385/nutrients",
+      "nutrients": {
+        "calories_kcal": 221.0,
+        "protein_g": 16.52,
+        "sodium_mg": 81.0,
+        "sugar_g": 0.0,
+        "fat_g": 16.61,
+        "carbohydrate_g": 0.25
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "4",
+          "measure_unit_id": "9999",
+          "modifier": "oz",
+          "gram_weight": "113",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "thigh with skin",
+          "gram_weight": "193",
+          "portion_description": ""
+        }
+      ]
+    },
+    "糯米": {
+      "fdc_id": 168883,
+      "description": "Rice, white, glutinous, unenriched, uncooked",
+      "source_url": "https://fdc.nal.usda.gov/food-details/168883/nutrients",
+      "nutrients": {
+        "protein_g": 6.81,
+        "sodium_mg": 7.0,
+        "fat_g": 0.55,
+        "carbohydrate_g": 81.68,
+        "calories_kcal": 370.0
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "cup",
+          "gram_weight": "185",
+          "portion_description": ""
+        }
+      ]
+    },
+    "猪肉": {
+      "fdc_id": 167818,
+      "description": "Pork, fresh, loin, whole, separable lean and fat, raw",
+      "source_url": "https://fdc.nal.usda.gov/food-details/167818/nutrients",
+      "nutrients": {
+        "sugar_g": 0.0,
+        "fat_g": 12.58,
+        "carbohydrate_g": 0.0,
+        "calories_kcal": 198.0,
+        "sodium_mg": 50.0,
+        "protein_g": 19.74
+      },
+      "mapping_confidence": "representative_food_estimate",
+      "household_portions": [
+        {
+          "amount": "4",
+          "measure_unit_id": "9999",
+          "modifier": "oz",
+          "gram_weight": "113",
+          "portion_description": ""
+        },
+        {
+          "amount": "1",
+          "measure_unit_id": "9999",
+          "modifier": "chop, excluding refuse (yield from 1 raw chop, with refuse, weighing 151 g)",
+          "gram_weight": "117",
+          "portion_description": ""
+        }
+      ]
+    }
+  },
+  "limitations": "中文通称到具体生熟状态/品种映射为工程估算，保留英文名称供审核；不泛化未知食材。"
+}
