@@ -25,7 +25,7 @@ def test_portable_canvas_clears_and_rebinds_both_graph_and_runtime_references():
     assert nodes["Agent:GiantShirtsServe"]["llm_id"] == "model@provider"
 
 
-def test_restore_contains_original_recipe_references_and_synthetic_profiles():
+def test_restore_contains_original_recipe_references_and_deidentified_profiles():
     datasets = ROOT / "ragflow/datasets"
     with (ROOT / "data/recipes.csv").open(encoding="utf-8-sig", newline="") as stream:
         catalog = {f"recipe-{index:04d}": row["名称"].strip()
@@ -43,11 +43,15 @@ def test_restore_contains_original_recipe_references_and_synthetic_profiles():
                 recipes[rid] = row
     assert len(recipes) == 1574
     assert (datasets / "safety/meal-safety-rules.md").is_file()
-    with (datasets / "profiles/demo-health-profiles.csv").open(encoding="utf-8", newline="") as stream:
+    with (datasets / "profiles/competition-health-profiles.csv").open(encoding="utf-8-sig", newline="") as stream:
         profiles = list(csv.DictReader(stream))
     assert len(profiles) == 50
-    assert {row["资料类型"] for row in profiles} == {"合成演示"}
-    assert all(not row["BMI"] and row["体检指标"] == "未提供" for row in profiles)
+    assert {int(row["id"]) for row in profiles} == set(range(1, 51))
+    assert all(row["体检指标"] for row in profiles)
+    assert not {"姓名", "电话", "住址", "身份证号"}.intersection(profiles[0])
+    with (ROOT / "ragflow/examples/demo-health-profiles.csv").open(encoding="utf-8", newline="") as stream:
+        synthetic = list(csv.DictReader(stream))
+    assert len(synthetic) == 50 and all(row["资料类型"] == "合成演示" for row in synthetic)
 
 
 def test_restore_inventory_hashes_match_the_download():

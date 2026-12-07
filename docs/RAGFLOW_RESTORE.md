@@ -1,6 +1,6 @@
 # 从零恢复食谱 Agent 和 RAGFlow
 
-适用于原电脑或原 RAGFlow 实例已不可用的情况。克隆此仓库，或从 [v1.1.1 发行页](https://github.com/Avaritia-hub/recipe-agent-portfolio/releases/tag/v1.1.1) 下载完整恢复包。所需的项目数据、画布和导入工具都在其中。
+适用于原电脑或原 RAGFlow 实例已不可用的情况。克隆此仓库，或从 [v1.1.2 发行页](https://github.com/Avaritia-hub/recipe-agent-portfolio/releases/tag/v1.1.2) 下载完整恢复包。所需的项目数据、画布和导入工具都在其中。
 
 | 需要恢复的内容 | 仓库位置与说明 |
 | --- | --- |
@@ -8,10 +8,10 @@
 | 原部署实际使用的 RAGFlow 食谱语料 | [41 批 CSV](../ragflow/datasets/recipes)，含 1,574 条唯一菜谱记录及原菜谱 ID |
 | RAGFlow 膳食安全规则 | [食材别名、过敏和疾病限制](../ragflow/datasets/safety/meal-safety-rules.md) |
 | 画布 | [脱敏 DSL](../ragflow/workflow.json)，含 6 个节点与 5 条连线，保留提示词、检索配置和记忆节点 |
-| 健康档案检索 | [50 条合成示例](../ragflow/datasets/profiles/demo-health-profiles.csv)，保留演示所需字段 |
+| 健康档案检索 | [50 条比赛脱敏档案](../ragflow/datasets/profiles/competition-health-profiles.csv)，另附 [50 条合成例子](../ragflow/examples/demo-health-profiles.csv) |
 | 本地基础服务 | 使用 RAGFlow 官方 Compose 创建数据库、文档索引、对象存储和缓存，再导入数据生成索引 |
 
-这是用于重新部署的公开版。健康档案使用合成记录，记忆库从空白开始。真实健康档案、历史会话、凭据、账户和已建的向量索引属于原实例的私有状态。公开版通过重新解析语料生成自己的索引。文件哈希和数量见[清单](../ragflow/manifest.json)。
+这是用于重新部署的公开版。档案检索默认使用比赛提供的脱敏档案，记忆库从空白开始。实际用户的健康记录、历史会话、凭据、账户和已建的向量索引属于原实例的私有状态。公开版通过重新解析语料生成自己的索引。文件哈希和数量见[清单](../ragflow/manifest.json)。
 
 ## 1. 启动一套独立 RAGFlow
 
@@ -37,7 +37,7 @@ python -m scripts.ragflow_import --base-url http://127.0.0.1:9380 --dataset-id S
 python -m scripts.ragflow_import --base-url http://127.0.0.1:9380 --dataset-id PROFILE_ID --input-dir ragflow/datasets/profiles
 ```
 
-导入脚本会提交解析任务。等待解析完成后，分别搜索一条菜名、一个过敏原和一条合成档案 ID，确认检索命中。若要复现画布的知识图谱选项，在支持该功能的 RAGFlow 上为食谱和膳食安全规则数据集配置并生成知识图谱，再启用该检索节点的知识图谱选项。图谱来自上述数据集，生成时使用下载者配置的模型。原项目使用的实体类型和构图设置见 [GraphRAG 配置](../ragflow/graphrag-settings.json)。
+导入脚本会提交解析任务。等待解析完成后，分别搜索一条菜名、一个过敏原和一条比赛档案 ID，确认检索命中。若要复现画布的知识图谱选项，在支持该功能的 RAGFlow 上为食谱和膳食安全规则数据集配置并生成知识图谱，再启用该检索节点的知识图谱选项。图谱来自上述数据集，生成时使用下载者配置的模型。原项目使用的实体类型和构图设置见 [GraphRAG 配置](../ragflow/graphrag-settings.json)。
 
 ## 3. 恢复画布和记忆配置
 
@@ -48,7 +48,7 @@ python -m scripts.ragflow_import --base-url http://127.0.0.1:9380 --dataset-id P
 | 节点 | 在新实例中绑定 |
 | --- | --- |
 | 菜谱与膳食安全规则 | 食谱、膳食安全规则两个数据集 |
-| 演示健康档案 | 合成档案数据集 |
+| 演示健康档案 | 比赛脱敏档案数据集 |
 | 长期记忆检索、回复与记忆写入 | 同一个新 Memory |
 | 膳食说明 Agent | 新实例的 Chat 模型 |
 

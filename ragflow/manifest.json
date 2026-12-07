@@ -18,12 +18,13 @@
     "profiles": {
       "files": 1,
       "rows": 50,
-      "synthetic": true,
-      "parser": "table"
+      "synthetic": false,
+      "parser": "table",
+      "source": "Competition de-identified profiles"
     }
   },
   "sha256": {
-    "datasets/profiles/demo-health-profiles.csv": "f6e84733f0abc9e8b5a5b3769afa812a7855bd2ce77158bff8d49eb368be79df",
+    "datasets/profiles/competition-health-profiles.csv": "791bb70f3fa8a5b694bd4ea66277cb5b4608016146b8c367f9827f7d0d410b36",
     "datasets/recipes/recipes_v12_01976e92f083_0025.csv": "c36af65a7d36a91e7ef6c129f6d30e4792029aa0ddc356ae669c6f1d0a41669d",
     "datasets/recipes/recipes_v12_0f827b63cd65_0030.csv": "7532b4888ee78b70e950b1c5c1819ea0c9575070d695e3889f0044b7677dfcbf",
     "datasets/recipes/recipes_v12_18716626c6ed_0011.csv": "3832c50cf6b12be329ba54fa905b1b362de158b80d2a7a6b9d592b9600801bad",
@@ -66,6 +67,7 @@
     "datasets/recipes/recipes_v12_f5b587282c05_0018.csv": "13904c7e141f23f1a4b83cf0774499acdb2c54897eb931e7b8d51561a2816534",
     "datasets/recipes/recipes_v12_f819dfd27884_0009.csv": "7a46455c50009c109158d400bee2c0d0b110102d2c832d50c10c4c2d1a2a15ed",
     "datasets/safety/meal-safety-rules.md": "dcc36af9cda89bf3883bb0881bbe94293863895002255022beaf044718a5c3ac",
+    "examples/demo-health-profiles.csv": "f6e84733f0abc9e8b5a5b3769afa812a7855bd2ce77158bff8d49eb368be79df",
     "graphrag-settings.json": "de82a69bf558db011041e8f795921f57cce9f237f5040d1296663a3974b7079c",
     "workflow.json": "3bfaea8663cf529c87362f951a2528540e9beb93dc5721ca31d32dce29b90fbf"
   }
