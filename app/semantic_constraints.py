@@ -151,5 +151,5 @@ class RagFlowConstraintAnalyzer:
                 profile.allergens = list(dict.fromkeys([*profile.allergens, *aligned]))
             return profile
         except (httpx.HTTPError, ValueError, RuntimeError, ImportError) as exc:
-            logger.warning("语义约束分析失败，保持原有确定性解析: %s", exc)
+            logger.warning("语义约束分析失败，保持原有确定性解析: %s", type(exc).__name__)
             return None

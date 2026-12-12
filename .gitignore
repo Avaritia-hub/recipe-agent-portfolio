@@ -18,3 +18,14 @@ dist/
 var/
 output/
 backups/
+
+# Private archives and machine-local deployment artifacts
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.env
+!.env.example
+*credentials*.txt
+*apiKey*.csv

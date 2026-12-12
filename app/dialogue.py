@@ -6,10 +6,16 @@ from app.constraints import allergen_matches, ingredient_matches
 from app.food_identity import food_matches, available_food_matches
 from app.intent import IntentParser, REPLACEMENT_TARGET_SEPARATOR, SOFT_PREFERENCE_DIMENSIONS, chinese_number, cuisine_release_action
 from app.models import ConditionUpdate, CourseRole, SessionState, TaskConstraints
+from app.nlu import canonical_member_roles
 
 READ_ONLY = {"ask_menu", "explain_recipe", "explain_nutrition"}
 PROFILE_FIELDS = ("allergens", "avoid_ingredients", "diseases", "preferences")
-OWNER_ALIASES = {"爸爸": "父亲", "我爸": "父亲", "妈妈": "母亲", "我妈": "母亲", "小孩": "孩子", "儿子": "孩子", "女儿": "孩子"}
+OWNER_ALIASES = {
+    "爸爸": "父亲", "我爸": "父亲", "妈妈": "母亲", "我妈": "母亲",
+    "我女朋友": "女朋友", "女友": "女朋友", "我男朋友": "男朋友", "男友": "男朋友",
+    "老婆": "妻子", "我老婆": "妻子", "老公": "丈夫", "我老公": "丈夫",
+    "小孩": "孩子", "儿子": "孩子", "女儿": "孩子", "本人": "我", "自己": "我",
+}
 
 
 def revocation_is_not_an_instruction(text: str) -> bool:
@@ -66,7 +72,10 @@ def owner_ids(text: str, state: SessionState, explicit: str | None = None) -> tu
             found.append(pid)
     for alias, canonical in OWNER_ALIASES.items():
         if alias in text:
-            found.extend(p.id for p in state.profiles if p.name in {alias, canonical})
+            found.extend(
+                p.id for p in state.profiles
+                if p.name in {alias, canonical} or (p.name and canonical in canonical_member_roles(p.name))
+            )
     if found:
         return list(dict.fromkeys(found)), None
     if len(state.profiles) > 1 and re.search(r"(?:我|他|她)(?:对|有|患|不吃|不能吃|不想吃)", text):
@@ -79,6 +88,32 @@ def owner_ids(text: str, state: SessionState, explicit: str | None = None) -> tu
 def natural_updates(text: str, state: SessionState, parser: IntentParser, intent: str) -> tuple[list[ConditionUpdate], str | None]:
     updates: list[ConditionUpdate] = []
     if intent == "remove_condition":
+        # A revocation only owns its clause. An allergy in the next clause
+        # must never become a removal merely because its name appears later.
+        parts = [part.strip() for part in re.split(
+            r"[，,。；;！!]|(?:但是|同时|另外|并且|但)(?=(?:我)?(?:还|也)?对)|(?=我(?:还|也)对)", text
+        ) if part.strip()]
+        if len(parts) > 1:
+            for part in parts:
+                operation = parser.dialogue_intent(part)
+                if operation in READ_ONLY or revocation_is_not_an_instruction(part):
+                    continue
+                changes, error = natural_updates(part, state, parser, operation)
+                if error:
+                    return [], error
+                updates.extend(changes)
+            return updates, None
+        # Keep a positive allergen declaration out of the removal set even
+        # when there is no punctuation between the two requests.
+        positive = re.search(r"(?:我)?(?:还|也)?对[^，,。；;]{1,20}(?<!不)过敏", text)
+        if positive and positive.start() and not re.search(
+            r"(?:取消|撤销|解除)(?:我)?$", text[:positive.start()]
+        ):
+            first, error = natural_updates(text[:positive.start()], state, parser, intent)
+            if error:
+                return [], error
+            second, error = natural_updates(text[positive.start():], state, parser, "update_conditions")
+            return first + second, error
         profiles = state.profiles
         owners, error = owner_ids(text, state)
         if error:
@@ -180,7 +215,16 @@ def revoke_task(text: str, task: TaskConstraints) -> list[str]:
                "库存限制": ["only_use_available", "available_ingredients"], "总菜数": ["dish_count"], "菜单道数": ["dish_count"], "主食": ["required_staple_types"],
                "主菜候选": ["main_course_options"], "软烂": ["texture_preferences"], "模板": ["meal_template"], "指定食材": ["required_ingredients"],
                "钠上限": ["max_sodium_per_person_mg", "max_sodium_total_mg"],
-               "钠限制": ["max_sodium_per_person_mg", "max_sodium_total_mg"]}
+               "钠限制": ["max_sodium_per_person_mg", "max_sodium_total_mg"],
+               "控钠": ["max_sodium_per_person_mg", "max_sodium_total_mg"],
+               "控盐": ["max_sodium_per_person_mg", "max_sodium_total_mg"],
+               "低钠": ["max_sodium_per_person_mg", "max_sodium_total_mg"],
+               "低盐": ["max_sodium_per_person_mg", "max_sodium_total_mg"],
+               "少盐": ["max_sodium_per_person_mg", "max_sodium_total_mg"],
+               "餐次": ["meal_type"], "早午晚餐": ["meal_type"]}
+    if re.search(r"餐次|早午晚餐|不限(?:制)?餐次|不分餐次|(?:取消|撤销|解除|不限|不要)[^，。；;]{0,6}(?:早餐|早饭|午餐|午饭|晚餐|晚饭|夜宵|加餐|下午茶)", text):
+        task.meal_type = None
+        removed.append("meal_type")
     default = TaskConstraints()
     for label, fields in mapping.items():
         if label in text:

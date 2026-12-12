@@ -1,0 +1,58 @@
+name: CI - Tests and Offline NLU/RAG Benchmark
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-benchmark:
+    runs-on: ubuntu-latest
+    env:
+      RAGFLOW_ENABLED: "false"
+      DIALOGUE_MODEL_ENABLED: "false"
+      AUDIT_LOG_ENABLED: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run full pytest regression suite
+        run: python -m pytest -q
+
+      - name: Run 100-case offline NLU + Retrieval benchmark gate
+        run: |
+          python scripts/eval_retrieval_recall.py --mode local --output benchmark_local.json
+          python -c "
+          import json
+          d = json.load(open('benchmark_local.json', encoding='utf-8'))
+          s = d['summary']
+          assert s['nlu_metrics']['complex_condition_accuracy'] >= 0.95, s['nlu_metrics']
+          assert s['nlu_metrics']['allergy_retention_rate'] == 1.0, s['nlu_metrics']
+          assert s['nlu_metrics']['nonexistent_hallucination_rate'] == 0.0, s['nlu_metrics']
+          assert s['retrieval_metrics']['exact_name_recall_at_10'] >= 0.95, s['retrieval_metrics']
+          print('100-case benchmark gate PASSED:', s['nlu_metrics'], s['retrieval_metrics'])
+          "
+
+      - name: Run 30-case unseen adversarial blind NLU check
+        run: |
+          python scripts/eval_blind_nlu.py --output blind_nlu.json
+          python -c "
+          import json
+          d = json.load(open('blind_nlu.json', encoding='utf-8'))
+          assert d['blind_accuracy'] >= 0.90, d
+          assert d['allergy_retention_rate'] == 1.0, d
+          print('30-case blind NLU gate PASSED:', d['blind_accuracy'])
+          "

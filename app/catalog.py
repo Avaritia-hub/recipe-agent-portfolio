@@ -118,7 +118,14 @@ def normalize_csv_recipe(raw: dict, index: int) -> Recipe:
         tags=tags,
         meal_types=meal_types,
         cooking_method=_method_from_steps(steps_text),
-        temperature="冷" if any(token in name for token in ("凉拌", "沙拉", "冷盘")) else "热",
+        temperature=(
+            "冷"
+            if any(token in name for token in ("凉拌", "沙拉", "冷盘", "奶昔", "冰淇淋", "冰棍", "冰沙", "雪媚娘", "气泡水", "柠檬水", "冻奶茶", "冰茶"))
+            and not any(heat in steps_text for heat in ("煮", "炖", "蒸", "煎", "炒", "烤", "热饮", "加热"))
+            else "冷"
+            if any(token in name for token in ("凉拌", "沙拉", "冷盘", "冰棍", "冰淇淋"))
+            else "热"
+        ),
         source=f"fangtai:{index}",
     )
 
@@ -149,9 +156,55 @@ class RecipeCatalog:
             apply_publication(recipe)
             if recipe.recommendable:
                 self._recommendable_ids.add(recipe.id)
+        from app.constraints import normalize_term
+        canonical_ingredients: set[str] = set()
+        for recipe in recipes:
+            if recipe.id not in self._recommendable_ids:
+                continue
+            for ingredient in recipe.ingredients:
+                value = ingredient.name
+                seen: set[str] = set()
+                while value not in seen:
+                    seen.add(value)
+                    nxt = normalize_term(value)
+                    if nxt == value:
+                        break
+                    value = nxt
+                if len(value) >= 2:
+                    canonical_ingredients.add(value)
+        self._canonical_recommendable_ingredients = frozenset(canonical_ingredients)
+        self._health_summary_cache: dict | None = None
+
+    def canonical_recommendable_ingredients(self) -> frozenset[str]:
+        return self._canonical_recommendable_ingredients
+
+    def health_summary(self) -> dict:
+        if self._health_summary_cache is None:
+            from collections import Counter
+            total = len(self._recipes)
+            fields = ('calories_kcal', 'protein_g', 'fat_g', 'carbohydrate_g', 'sodium_mg', 'sugar_g', 'purine_mg')
+            self._health_summary_cache = {
+                'recipe_count': total,
+                'recommendable_recipe_count': len(self._recommendable_ids),
+                'nutrition_runtime_differs_from_published_documents': any(r.nutrition_evidence is not None for r in self._recipes),
+                'nutrition_evidence_servings_count': sum(bool((r.nutrition_evidence or {}).get('servings', {}).get('value')) for r in self._recipes),
+                'nutrition_field_mean_coverage': {
+                    f: round(sum((r.nutrition_evidence or {}).get('fields', {}).get(f, {}).get('coverage', 0) for r in self._recipes) / total, 4)
+                    for f in fields
+                },
+                'nutrition_record_count_fallback': sum(r.nutrition_record is not None for r in self._recipes),
+                'nutrition_mean_coverage': round(sum(
+                    min((r.nutrition_evidence.get('fields', {}).get(f, {}).get('coverage', 0) for f in ('calories_kcal', 'protein_g', 'fat_g', 'carbohydrate_g')), default=0)
+                    if r.nutrition_evidence is not None else r.nutrition_record.recipe_total.coverage if r.nutrition_record else 0
+                    for r in self._recipes
+                ) / total, 4),
+                'classification_counts': dict(Counter(r.course_role.value for r in self._recipes if r.id in self._recommendable_ids)),
+                'manual_review_count': sum(r.classification_review for r in self._recipes),
+            }
+        return self._health_summary_cache
 
     @classmethod
-    def from_path(cls, path: Path, metadata_path: Path | None = None, nutrition_path: Path | None = None, nutrition_evidence_path: Path | None = None, *, nutrition_ledger_path: Path | None = None) -> RecipeCatalog:
+    def from_path(cls, path: Path, metadata_path: Path | None = None, nutrition_path: Path | None = None, nutrition_evidence_path: Path | None = None, *, nutrition_ledger_path: Path | None = None, meal_types_path: Path | None = None) -> RecipeCatalog:
         def finalize(recipes):
             result = cls(recipes)
             result.data_source = str(path.resolve())
@@ -204,6 +257,7 @@ class RecipeCatalog:
                     accepted+=int(valid_record(recipe,raw))
                 result.nutrition_evidence_status={'version':payload.get('version'),'accepted':accepted,'expected':len(result.all()),'status':'matched' if accepted==len(result.all()) else 'missing_or_stale'}
                 result.nutrition_version=VERSION
+            result.health_summary()
             return result
         if path.suffix.lower() == ".csv":
             last_error: UnicodeDecodeError | None = None
@@ -213,6 +267,7 @@ class RecipeCatalog:
                         rows = list(csv.DictReader(file))
                     recipes = [normalize_csv_recipe(row, index) for index, row in enumerate(rows, start=1)]
                     cls._apply_metadata(recipes, metadata_path)
+                    cls._apply_meal_types(recipes, meal_types_path or (metadata_path.parent / "recipe_meal_types_v1.json" if metadata_path else None))
                     return finalize(recipes)
                 except UnicodeDecodeError as exc:
                     last_error = exc
@@ -222,6 +277,7 @@ class RecipeCatalog:
         rows = payload.get("recipes", []) if isinstance(payload, dict) else payload
         recipes = [normalize_recipe(row, index) for index, row in enumerate(rows, start=1)]
         cls._apply_metadata(recipes, metadata_path)
+        cls._apply_meal_types(recipes, meal_types_path or (metadata_path.parent / "recipe_meal_types_v1.json" if metadata_path else None))
         return finalize(recipes)
 
     @staticmethod
@@ -246,6 +302,22 @@ class RecipeCatalog:
             recipe.classification_review = value.get('review_required', False)
             recipe.role_evidence_sufficient = value.get('role_evidence_sufficient', False)
             recipe.classification_evidence = value.get('evidence', [])
+
+    @staticmethod
+    def _apply_meal_types(recipes: list[Recipe], meal_types_path: Path | None) -> None:
+        if not meal_types_path or not meal_types_path.exists():
+            return
+        payload = json.loads(meal_types_path.read_text(encoding="utf-8-sig"))
+        records = payload.get("recipes", payload) if isinstance(payload, dict) else {}
+        for recipe in recipes:
+            value = records.get(recipe.id)
+            if not isinstance(value, dict):
+                continue
+            if value.get("recipe_name") and value["recipe_name"] != recipe.name:
+                continue
+            meals = value.get("meal_types")
+            if isinstance(meals, list) and meals:
+                recipe.meal_types = [str(item) for item in meals]
 
     def all(self) -> list[Recipe]:
         return list(self._recipes)

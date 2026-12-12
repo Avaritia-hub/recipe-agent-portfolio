@@ -191,6 +191,18 @@ class NutritionCalculator:
             return summary(record,'per_100g_finished',100/record['finished_weight_g']['value'])
         return None
 
+    def per_100g_raw_input(self, recipe: Recipe) -> NutritionSummary | None:
+        from app.nutrition_evidence import valid_record, summary
+        record = recipe.nutrition_evidence
+        if record and valid_record(recipe, record):
+            rows = record.get('ingredients', [])
+            if rows and all(row.get('grams') is not None for row in rows):
+                total_mass = sum(row['grams'] for row in rows)
+                if total_mass > 0:
+                    return summary(record, 'per_100g_raw_input', 100 / total_mass)
+            return None
+        return self.record(recipe).per_100g if recipe.nutrition_record is not None else None
+
     @staticmethod
     def field_usable(summary: NutritionSummary, field: str, *, clinical=False) -> bool:
         if getattr(summary,field) is None:return False
@@ -345,9 +357,9 @@ class NutritionCalculator:
             daily_calories = 2000
         weight = profile.weight_kg or 60
         daily_protein = max(45, weight * (1.0 if profile.age and profile.age >= 65 else 0.8))
-        sodium = 2000 * fraction
+        sodium = min(600.0, 2000 * fraction)
         if any(item in {"高血压", "冠心病", "慢性肾病"} for item in profile.diseases):
-            sodium = 1500 * fraction
+            sodium = min(600.0, 1500 * fraction)
         return Nutrition(
             calories_kcal=round(daily_calories * fraction, 1),
             protein_g=round(daily_protein * fraction, 1),

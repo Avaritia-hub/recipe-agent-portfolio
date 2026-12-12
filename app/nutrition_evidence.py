@@ -246,14 +246,25 @@ def summary(record,basis='recipe_total',factor=1.0):
 
 def _summary_values(record,fields,values,basis,factor):
     serving_weight=record.get('serving_weight_g')
+    rows=record.get('ingredients',[])
+    servings_val=record['servings']['value']
+    if rows and all(r.get('grams') is not None for r in rows):
+        raw_total=round(sum(r['grams'] for r in rows),2)
+        raw_per_serving=round(raw_total/servings_val,1) if raw_total>0 and servings_val and servings_val>0 else None
+        raw_status='original_explicit' if record.get('input_mass_complete') else 'engineering_assumption'
+    else:
+        raw_total=None
+        raw_per_serving=None
+        raw_status='unknown'
     basis_assumed=(basis=='per_serving' and record['servings']['origin']!='original_explicit') or (basis=='per_100g_finished' and record['finished_weight_g']['origin']!='original_explicit')
     # Keep the original-evidence coverage shown by the UI distinct from how
     # many ingredients were subsequently estimated for a particular field.
     strict = record.get('strict_fields', fields)
     return NutritionSummary(**values,coverage=min((strict[f]['coverage'] for f in ('calories_kcal','protein_g','fat_g','carbohydrate_g')),default=0),
         source='versioned_sourced_composition_input_estimate',confidence='low' if basis_assumed or any(v['status'] in {'assumption_estimate','unknown'} for v in fields.values()) else 'medium',
-        basis=basis,data_version=VERSION,servings=record['servings']['value'],serving_method=record['servings']['origin'],
+        basis=basis,data_version=VERSION,servings=servings_val,serving_method=record['servings']['origin'],
         serving_weight_g=serving_weight,weight_status=record['finished_weight_g']['origin'],
+        raw_input_total_g=raw_total,raw_input_per_serving_g=raw_per_serving,raw_input_weight_status=raw_status,
         field_coverage={f:fields[f]['coverage'] for f in FIELDS},field_status={f:'engineering_estimate' if fields[f]['status']=='engineering_estimate' else 'assumption_estimate' if values[f] is not None and basis_assumed else fields[f]['status'] for f in FIELDS},
         field_evidence_coverage={f:0 if basis_assumed else fields[f]['evidence_coverage'] for f in FIELDS},
         field_missing_ingredients={f:fields[f]['missing_ingredients'] for f in FIELDS},
@@ -263,8 +274,9 @@ def _summary_values(record,fields,values,basis,factor):
         value_status='estimated' if any(v is not None for v in values.values()) else 'insufficient',
         clinical_eligible_fields=[f for f in FIELDS if fields[f]['status']=='evidence_estimate' and record['servings']['origin']=='original_explicit'],
         limitations=['原料投入估算，非熟菜实测；未提供的得率和保留因子保持未知','总糖不等同添加糖',*([record['engineering_estimate']['note']] if record.get('engineering_estimate') else []),*record['review_reasons']],
-        portion_details=[{'recipe_id':record['recipe_id'],'recipe_name':record['recipe_name'],'recipe_servings':record['servings']['value'],
+        portion_details=[{'recipe_id':record['recipe_id'],'recipe_name':record['recipe_name'],'recipe_servings':servings_val,
             'serving_weight_g':serving_weight,'serving_origin':record['servings']['origin'],'finished_weight_origin':record['finished_weight_g']['origin'],
+            'raw_input_total_g':raw_total,'raw_input_per_serving_g':raw_per_serving,'raw_input_weight_status':raw_status,
             'serving_evidence':record['servings'].get('evidence'),
             'recipe_servings_range':record['servings'].get('range'),'finished_weight_range_g':record['finished_weight_g'].get('range'),
             'ingredients':record['ingredients'],'factor_from_recipe_total':factor,'record_version':VERSION}])

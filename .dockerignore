@@ -8,3 +8,19 @@ var/
 docs/
 tests/
 scripts/
+
+# Private archives and machine-local deployment artifacts
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.env
+*credentials*.txt
+*apiKey*.csv
+*.egg-info/
+.pytest_cache/
+ragflow/
+*.pem
+*.key
+**/*.private.json

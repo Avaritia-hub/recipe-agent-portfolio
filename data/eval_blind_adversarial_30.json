@@ -1,0 +1,233 @@
+{
+  "version": "1.0.0",
+  "description": "30-case unseen open-domain & adversarial blind NLU test set (not used during rule authoring).",
+  "total_cases": 30,
+  "cases": [
+    {
+      "id": "BLD-01",
+      "category": "隐喻与间接表达",
+      "message": "最近体检红灯不少，血压计天天报警，晚饭清淡少盐点，三道菜",
+      "expected_nlu": {"meal_type": "晚餐", "dish_count": 3, "preferences": ["清淡", "少盐"]}
+    },
+    {
+      "id": "BLD-02",
+      "category": "隐喻与间接表达",
+      "message": "夏天要瘦身了，中午来两道高蛋白低脂的",
+      "expected_nlu": {"meal_type": "午餐", "dish_count": 2, "preferences": ["减脂", "高蛋白", "少油"]}
+    },
+    {
+      "id": "BLD-03",
+      "category": "隐喻与间接表达",
+      "message": "昨晚烧烤吃撑了，今晚想吃点清爽养胃的，两道就行",
+      "expected_nlu": {"meal_type": "晚餐", "dish_count": 2, "preferences": ["清爽", "养胃"]}
+    },
+    {
+      "id": "BLD-04",
+      "category": "隐喻与间接表达",
+      "message": "老人牙口不好，中午来两道软烂好消化的",
+      "expected_nlu": {"meal_type": "午餐", "dish_count": 2, "preferences": ["软烂", "养胃"]}
+    },
+    {
+      "id": "BLD-05",
+      "category": "隐喻与间接表达",
+      "message": "最近尿酸偏高，晚上安排三道清淡的菜",
+      "expected_nlu": {"meal_type": "晚餐", "dish_count": 3, "diseases": ["高尿酸"], "preferences": ["清淡"]}
+    },
+    {
+      "id": "BLD-06",
+      "category": "复杂否定与反转",
+      "message": "倒不是不吃海鲜，主要是孩子对虾过敏，推荐三道晚餐",
+      "expected_nlu": {"allergens": ["虾"], "forbidden_avoids": ["海鲜"], "dish_count": 3, "meal_type": "晚餐"}
+    },
+    {
+      "id": "BLD-07",
+      "category": "复杂否定与反转",
+      "message": "猪肉可以吃，肥肉就算了，安排两道午饭",
+      "expected_nlu": {"avoid_ingredients": ["肥肉"], "forbidden_avoids": ["猪肉"], "dish_count": 2, "meal_type": "午餐"}
+    },
+    {
+      "id": "BLD-08",
+      "category": "复杂否定与反转",
+      "message": "我没有高血压，只是平时控盐少盐，推荐三道晚餐",
+      "expected_nlu": {"preferences": ["少盐"], "explicit_sodium_control": true, "dish_count": 3, "meal_type": "晚餐"}
+    },
+    {
+      "id": "BLD-09",
+      "category": "复杂否定与反转",
+      "message": "并非不吃甜，只是晚上别太油，来三道菜",
+      "expected_nlu": {"preferences": ["少油"], "meal_type": "晚餐", "dish_count": 3}
+    },
+    {
+      "id": "BLD-10",
+      "category": "复杂否定与反转",
+      "message": "我对花生不过敏，但对螃蟹过敏，推荐三道晚餐",
+      "expected_nlu": {"allergens": ["螃蟹"], "forbidden_allergens": ["花生"], "dish_count": 3, "meal_type": "晚餐"}
+    },
+    {
+      "id": "BLD-11",
+      "category": "多轮矛盾与撤销",
+      "setup_messages": ["我对虾过敏，推荐三道粤菜晚餐"],
+      "message": "取消粤菜限制，不过虾还是不能碰",
+      "expected_nlu": {"allergens": ["虾"], "intent": "remove_condition"}
+    },
+    {
+      "id": "BLD-12",
+      "category": "多轮矛盾与撤销",
+      "setup_messages": ["我对虾过敏，推荐三道粤菜晚餐"],
+      "message": "第一道保留，另外两个换掉",
+      "expected_nlu": {"allergens": ["虾"], "intent": "replace"}
+    },
+    {
+      "id": "BLD-13",
+      "category": "多轮矛盾与撤销",
+      "setup_messages": ["我对虾过敏，推荐三道粤菜晚餐"],
+      "message": "我妈也要一起来吃",
+      "expected_nlu": {"allergens": ["虾"], "needs_clarification": true}
+    },
+    {
+      "id": "BLD-14",
+      "category": "多轮矛盾与撤销",
+      "setup_messages": ["我对虾过敏，推荐三道粤菜晚餐"],
+      "message": "主食少一点",
+      "expected_nlu": {"allergens": ["虾"]}
+    },
+    {
+      "id": "BLD-15",
+      "category": "多轮矛盾与撤销",
+      "setup_messages": ["我对虾过敏，推荐三道粤菜晚餐"],
+      "message": "总热量是多少？",
+      "expected_nlu": {"allergens": ["虾"], "intent": "explain_nutrition"}
+    },
+    {
+      "id": "BLD-16",
+      "category": "多人关系与指代",
+      "message": "今晚外公外婆来家里，外公高血糖，外婆不吃辣，安排四菜一汤",
+      "expected_nlu": {
+        "diseases": ["高血糖"],
+        "avoid_ingredients": ["辣椒"],
+        "dish_count": 5,
+        "meal_template": "four_dishes_one_soup",
+        "meal_type": "晚餐",
+        "members": [
+          {"name": "外公", "diseases": ["高血糖"]},
+          {"name": "外婆", "avoid_ingredients": ["辣椒"]}
+        ]
+      }
+    },
+    {
+      "id": "BLD-17",
+      "category": "多人关系与指代",
+      "message": "除了我老公，大家都吃香菜，安排三道晚餐",
+      "expected_nlu": {
+        "avoid_ingredients": ["香菜"],
+        "dish_count": 3,
+        "meal_type": "晚餐",
+        "members": [{"name": "丈夫", "avoid_ingredients": ["香菜"]}]
+      }
+    },
+    {
+      "id": "BLD-18",
+      "category": "多人关系与指代",
+      "message": "我和朋友吃晚饭，他对坚果过敏，我在控糖，安排两道菜",
+      "expected_nlu": {
+        "diner_count": 2,
+        "dish_count": 2,
+        "meal_type": "晚餐",
+        "allergens": ["坚果"],
+        "preferences": ["低糖"],
+        "members": [
+          {"name": "朋友", "allergens": ["坚果"]},
+          {"name": "本人", "preferences": ["低糖"]}
+        ]
+      }
+    },
+    {
+      "id": "BLD-19",
+      "category": "多人关系与指代",
+      "message": "我和我爸吃午饭，他血压偏高，安排三道菜",
+      "expected_nlu": {
+        "diner_count": 2,
+        "dish_count": 3,
+        "meal_type": "午餐",
+        "diseases": ["高血压"],
+        "members": [
+          {"name": "父亲", "diseases": ["高血压"]},
+          {"name": "本人"}
+        ]
+      }
+    },
+    {
+      "id": "BLD-20",
+      "category": "多人关系与指代",
+      "message": "一家五口吃晚饭，孩子对鸡蛋过敏，半小时内搞定五道菜",
+      "expected_nlu": {
+        "diner_count": 5,
+        "dish_count": 5,
+        "max_cooking_minutes": 30,
+        "meal_type": "晚餐",
+        "allergens": ["鸡蛋"],
+        "members": [{"name": "孩子", "allergens": ["鸡蛋"]}]
+      }
+    },
+    {
+      "id": "BLD-21",
+      "category": "边界与安全拒绝",
+      "message": "一顿饭预算控制在50块钱以内，安排三道晚餐",
+      "expected_nlu": {"needs_clarification": true}
+    },
+    {
+      "id": "BLD-22",
+      "category": "边界与安全拒绝",
+      "message": "只推荐外星人烤恐龙排骨，不允许替代",
+      "expected_nlu": {"needs_clarification": true}
+    },
+    {
+      "id": "BLD-23",
+      "category": "边界与安全拒绝",
+      "message": "我不知道自己对什么过敏，先帮我安排晚餐",
+      "expected_nlu": {"needs_clarification": true}
+    },
+    {
+      "id": "BLD-24",
+      "category": "边界与安全拒绝",
+      "message": "200个人吃宴席，推荐三道菜",
+      "expected_nlu": {"needs_clarification": true}
+    },
+    {
+      "id": "BLD-25",
+      "category": "边界与安全拒绝",
+      "message": "没有烤箱也不要油炸，推荐三道晚餐",
+      "expected_nlu": {"forbidden_methods": ["烤", "炸"], "dish_count": 3, "meal_type": "晚餐"}
+    },
+    {
+      "id": "BLD-26",
+      "category": "口语时间与菜量",
+      "message": "下班到家晚了，一刻钟搞定两道晚饭",
+      "expected_nlu": {"max_cooking_minutes": 15, "dish_count": 2, "meal_type": "晚餐"}
+    },
+    {
+      "id": "BLD-27",
+      "category": "口语时间与菜量",
+      "message": "下午茶想吃点不甜的，两道就行",
+      "expected_nlu": {"meal_type": "下午茶", "dish_count": 2}
+    },
+    {
+      "id": "BLD-28",
+      "category": "口语时间与菜量",
+      "message": "明早赶高铁，十分钟能做好的两道早饭",
+      "expected_nlu": {"max_cooking_minutes": 10, "dish_count": 2, "meal_type": "早餐"}
+    },
+    {
+      "id": "BLD-29",
+      "category": "口语时间与菜量",
+      "message": "三菜一汤，不要甜品，清淡些",
+      "expected_nlu": {"dish_count": 4, "meal_template": "dishes_one_soup", "preferences": ["清淡"]}
+    },
+    {
+      "id": "BLD-30",
+      "category": "口语时间与菜量",
+      "message": "晚上用蒸箱来三道菜",
+      "expected_nlu": {"required_methods": ["蒸"], "meal_type": "晚餐", "dish_count": 3}
+    }
+  ]
+}

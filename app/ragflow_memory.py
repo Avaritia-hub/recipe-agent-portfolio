@@ -71,7 +71,7 @@ class RagFlowMemory:
                 [str(item.get("content") or "").strip() for item in data if item.get("content")]
             )
         except (httpx.HTTPError, ValueError, RuntimeError, ImportError) as exc:
-            logger.warning("RAGFlow 记忆检索失败，继续使用当前会话状态: %s", exc)
+            logger.warning("RAGFlow 记忆检索失败，继续使用当前会话状态: %s", type(exc).__name__)
             return MemoryRecallResult([], degraded=True)
 
     async def remember(
@@ -103,7 +103,7 @@ class RagFlowMemory:
                 raise RuntimeError(body.get("message") or "RAGFlow memory write failed")
             return True
         except (httpx.HTTPError, ValueError, RuntimeError, ImportError) as exc:
-            logger.warning("RAGFlow 记忆写入失败，不影响本轮结果: %s", exc)
+            logger.warning("RAGFlow 记忆写入失败，不影响本轮结果: %s", type(exc).__name__)
             return False
 
     async def forget_user(self, user_id: str) -> int:
@@ -156,7 +156,7 @@ class RagFlowMemory:
                     page += 1
             return MemoryListResult(contents)
         except (httpx.HTTPError, ValueError, RuntimeError, ImportError) as exc:
-            logger.warning("RAGFlow 用户记忆读取失败: %s", exc)
+            logger.warning("RAGFlow 用户记忆读取失败: %s", type(exc).__name__)
             return MemoryListResult([], degraded=True)
 
     async def _delete_user_messages(self, user_id: str) -> int:
@@ -206,5 +206,5 @@ class RagFlowMemory:
                         deleted += 1
             return deleted
         except (httpx.HTTPError, ValueError, RuntimeError, ImportError) as exc:
-            logger.warning("RAGFlow 用户记忆清除失败: %s", exc)
+            logger.warning("RAGFlow 用户记忆清除失败: %s", type(exc).__name__)
             return deleted

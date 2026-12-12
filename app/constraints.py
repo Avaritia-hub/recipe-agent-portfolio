@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections import OrderedDict
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -85,6 +86,33 @@ DISEASE_AVOID = {
     "高血糖": {"白砂糖", "冰糖", "红糖", "蜂蜜", "糖浆"},
     "糖尿病": {"白砂糖", "冰糖", "红糖", "蜂蜜", "糖浆"},
 }
+DISEASE_RULE_SOURCES = {
+    "高尿酸": {
+        "title": "国家卫健委《成人高尿酸血症与痛风食养指南（2024年版）》",
+        "source_url": "https://www.nhc.gov.cn/sps/s7887k/202402/4a82f053aa78455888b03e6d68f494f2.shtml",
+        "basis": "限制高嘌呤动物内脏、浓汤、部分海产及酒类",
+    },
+    "痛风": {
+        "title": "国家卫健委《成人高尿酸血症与痛风食养指南（2024年版）》",
+        "source_url": "https://www.nhc.gov.cn/sps/s7887k/202402/4a82f053aa78455888b03e6d68f494f2.shtml",
+        "basis": "限制高嘌呤动物内脏、浓汤、部分海产及酒类",
+    },
+    "高血压": {
+        "title": "国家卫健委《成人高血压食养指南（2023年版）》",
+        "source_url": "https://www.nhc.gov.cn/sps/s7887k/202301/0e55a01df50c47d9a4a43db026e3afc3.shtml",
+        "basis": "限制高盐腌腊制品与腌渍酱菜；整餐总钠另按营养账本核验",
+    },
+    "高血糖": {
+        "title": "国家卫健委《成人糖尿病食养指南（2023年版）》",
+        "source_url": "https://www.nhc.gov.cn/sps/s7887k/202301/0e55a01df50c47d9a4a43db026e3afc3.shtml",
+        "basis": "限制添加糖与游离糖；天然谷物/薯类不视作添加糖禁忌",
+    },
+    "糖尿病": {
+        "title": "国家卫健委《成人糖尿病食养指南（2023年版）》",
+        "source_url": "https://www.nhc.gov.cn/sps/s7887k/202301/0e55a01df50c47d9a4a43db026e3afc3.shtml",
+        "basis": "限制添加糖与游离糖；天然谷物/薯类不视作添加糖禁忌",
+    },
+}
 
 
 @lru_cache(maxsize=8192)
@@ -156,17 +184,69 @@ class ConstraintResult:
     violations: list[ConstraintViolation]
 
 
+_CALCULATOR = NutritionCalculator()
+
+
 class ConstraintEngine:
     """Deterministic safety checks; health advice is only enforced when data labels it."""
 
-    def evaluate(self, recipe: Recipe, profile: UserProfile) -> ConstraintResult:
-        violations: list[ConstraintViolation] = []
-        ingredients = list(dict.fromkeys(
+    def __init__(self) -> None:
+        self._evidence_cache: OrderedDict[tuple, tuple[tuple[str, ...], frozenset[str], tuple[str, ...], bool]] = OrderedDict()
+        self._eval_cache: OrderedDict[tuple, tuple[bool, list[ConstraintViolation]]] = OrderedDict()
+
+    def _recipe_evidence(self, recipe: Recipe) -> tuple[tuple[str, ...], frozenset[str], tuple[str, ...], bool]:
+        key = (recipe.id, recipe.name, len(recipe.ingredients), len(recipe.steps))
+        cached = self._evidence_cache.get(key)
+        if cached is not None:
+            self._evidence_cache.move_to_end(key)
+            return cached
+        ingredients = tuple(dict.fromkeys(
             value for item in recipe.ingredients for value in (item.name, item.raw_text) if value
         ))
-        # Steps can disclose toppings, sauces and fillings omitted from the
-        # ingredient column; every safety entry point uses this same evidence.
-        safety_evidence = [*ingredients, recipe.name, *recipe.steps]
+        ingredient_set = frozenset(ingredients)
+        safety_evidence = (*ingredients, recipe.name, *recipe.steps)
+        missing_evidence = not recipe.ingredients or any(
+            item.name.strip() in {"食材", "调料", "调味料", "调味品", "酱料", "配料", "适量", "未知"}
+            or any(token in item.name for token in ('半成品', '预拌粉', '自定义', '配方不详'))
+            for item in recipe.ingredients
+        )
+        while len(self._evidence_cache) >= 8192:
+            self._evidence_cache.popitem(last=False)
+        cached = (ingredients, ingredient_set, safety_evidence, missing_evidence)
+        self._evidence_cache[key] = cached
+        return cached
+
+    def evaluate(self, recipe: Recipe, profile: UserProfile) -> ConstraintResult:
+        cache_key = (
+            recipe.id,
+            recipe.name,
+            len(recipe.ingredients),
+            len(recipe.steps),
+            tuple(profile.allergens),
+            tuple(profile.avoid_ingredients),
+            tuple(profile.diseases),
+            tuple(profile.preferences),
+            profile.age,
+        )
+        if recipe.source != "ragflow_knowledge_graph_generated":
+            cached = self._eval_cache.get(cache_key)
+            if cached is not None:
+                self._eval_cache.move_to_end(cache_key)
+                safe, template_violations = cached
+                return ConstraintResult(
+                    safe=safe,
+                    violations=[v.model_copy(update={"profile_id": profile.id}) for v in template_violations],
+                )
+        result = self._evaluate_uncached(recipe, profile)
+        if recipe.source != "ragflow_knowledge_graph_generated":
+            while len(self._eval_cache) >= 65536:
+                self._eval_cache.popitem(last=False)
+            self._eval_cache[cache_key] = (result.safe, result.violations)
+        return result
+
+    def _evaluate_uncached(self, recipe: Recipe, profile: UserProfile) -> ConstraintResult:
+        violations: list[ConstraintViolation] = []
+        ingredients, ingredient_set, safety_evidence, missing_evidence = self._recipe_evidence(recipe)
         unknown = [v for v in profile.allergens if resolve_allergen(v).coverage != 'supported']
         for value in unknown:
             violations.append(ConstraintViolation(profile_id=profile.id, recipe_id=recipe.id,
@@ -183,11 +263,7 @@ class ConstraintEngine:
             ):
                 violations.append(ConstraintViolation(profile_id=profile.id, recipe_id=recipe.id,
                     kind='avoid_ingredient', detail='素食要求排除已披露的肉类、海鲜及动物性调料（蛋奶另按过敏/忌口检查）'))
-        if profile.allergens and (not recipe.ingredients or any(
-            item.name.strip() in {"食材", "调料", "调味料", "调味品", "酱料", "配料", "适量", "未知"}
-            or any(token in item.name for token in ('半成品', '预拌粉', '自定义', '配方不详'))
-            for item in recipe.ingredients
-        )):
+        if profile.allergens and missing_evidence:
             violations.append(ConstraintViolation(
                 profile_id=profile.id, recipe_id=recipe.id, kind="ingredient_evidence",
                 detail="过敏核验所需食材证据不足，不能推断为安全",
@@ -215,7 +291,7 @@ class ConstraintEngine:
             # A conflicting food identity in the title or original ingredient
             # text cannot be erased by a shortened/generated ingredient list.
             searchable = safety_evidence if is_allergen else [*safety_evidence, *recipe.tags]
-            assessments = [(item, assess_allergen(restricted, item, ingredient=item in ingredients)) for item in searchable] if is_allergen else []
+            assessments = [(item, assess_allergen(restricted, item, ingredient=item in ingredient_set)) for item in searchable] if is_allergen else []
             matched = next((item for item, assessment in assessments if assessment['matches']), None) if is_allergen else next((item for item in searchable if ingredient_matches(restricted, item)), None)
             unverified = [(item,a) for item,a in assessments if a['status']=='unknown']
             if unverified and restricted not in unknown:
@@ -255,8 +331,8 @@ class ConstraintEngine:
                     detail=f"原配方单菜每人钠估算{round(sodium)}mg，超过本餐规划目标{round(limit)}mg",
                 ))
         elif '高血压' in normalized_diseases:
-            calc=NutritionCalculator();actual=calc.per_person([recipe],.65 if profile.age is not None and profile.age<=12 else .85 if profile.age is not None and profile.age>=70 else 1)
-            if calc.field_usable(actual,'sodium_mg',clinical=True) and actual.sodium_mg>(calc.target(profile).sodium_mg or 450):
+            actual=_CALCULATOR.per_person([recipe],.65 if profile.age is not None and profile.age<=12 else .85 if profile.age is not None and profile.age>=70 else 1)
+            if _CALCULATOR.field_usable(actual,'sodium_mg',clinical=True) and actual.sodium_mg>(_CALCULATOR.target(profile).sodium_mg or 450):
                 violations.append(ConstraintViolation(profile_id=profile.id,recipe_id=recipe.id,kind='nutrition_target',detail='有依据的单份钠估算超过本餐工程参考目标'))
         for disease in normalized_diseases:
             for restricted in DISEASE_AVOID.get(disease, set()):
@@ -311,7 +387,7 @@ class ConstraintEngine:
 
     def disease_checks(self, recipes: list[Recipe], profiles: list[UserProfile], meal_type: str | None = None, allocations: dict | None = None) -> dict[str, dict]:
         checks = {}
-        calculator = NutritionCalculator()
+        calculator = _CALCULATOR
         for profile in profiles:
             if not profile.diseases:
                 continue
@@ -335,11 +411,18 @@ class ConstraintEngine:
                         'missing_ingredients':actual.field_missing_ingredients.get(f,[]),
                         'reason':'总糖不能与添加糖或游离糖目标比较' if f=='sugar_g' else '缺少有来源的嘌呤成分/目标' if f=='purine_mg' else 'AI或份量假设不用于核验疾病目标' if f in required and not usable else '工程参考，不是处方'}
                 statuses=[field_checks[f]['status'] for f in required]
-                status='unknown' if not recipes or not supported or not required or 'unknown' in statuses else 'violated' if 'estimated_above_reference' in statuses else 'verified_estimate'
+                # Missing evidence must not conceal a known exceeded field.
+                if 'estimated_above_reference' in statuses:
+                    status = 'violated'
+                elif not recipes or not supported or not required or 'unknown' in statuses:
+                    status = 'unknown'
+                else:
+                    status = 'verified_estimate'
                 checks[profile.id]={'diseases':profile.diseases,'ingredient_restrictions_checked':supported,
                     'ingredient_restrictions_passed':bool(recipes) and supported and all(not any(v.kind not in {'nutrition_data','nutrition_target'} for v in self.evaluate(r,profile).violations) for r in recipes),
                     'nutrition_targets_status':status,'required_fields':list(dict.fromkeys(required)),'field_checks':field_checks,
                     'missing_recipe_ids':[r.id for r in recipes if any(not calculator.field_usable(calculator.per_person([r],factor),f,clinical=True) for f in required)],
+                    'rule_sources': [DISEASE_RULE_SOURCES[normalize_term(d)] for d in profile.diseases if normalize_term(d) in DISEASE_RULE_SOURCES],
                     'basis':'actual_allocated_servings','note':'有依据的估算通过/超出目标/数据不足分别报告；AI补值不自动通过，食材检查独立'}
                 continue
             sodium_requested = '高血压' in profile.diseases
@@ -356,6 +439,7 @@ class ConstraintEngine:
                 'nutrition_targets_status': status,
                 'required_fields': ['sodium_mg'] if sodium_requested else [],
                 'missing_recipe_ids': missing,
+                'rule_sources': [DISEASE_RULE_SOURCES[normalize_term(d)] for d in profile.diseases if normalize_term(d) in DISEASE_RULE_SOURCES],
                 'basis': 'per_person_planning_portion',
                 'note': '食材禁忌筛查与疾病营养目标核验分开；仅为工程膳食估算，不是临床适用性或诊断结论',
             }

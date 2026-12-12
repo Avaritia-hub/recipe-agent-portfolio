@@ -1,8 +1,27 @@
-# 方太智能食谱 Agent
+# 膳食规划 · 食谱 Agent
 
-面向家庭共餐的个性化膳食规划。用户用自然语言描述人数、菜系、过敏和忌口，系统从 2,000 道菜谱中生成菜单，支持连续换菜、保留条件、调整份量和追溯营养估算。项目源自浙江省大学生人工智能竞赛“方太”专项赛的团队作品。
+[![CI - Tests and Offline NLU/RAG Benchmark](https://github.com/Avaritia-hub/recipe-agent-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/Avaritia-hub/recipe-agent-portfolio/actions/workflows/ci.yml)
+
+面向家庭共餐的个性化膳食规划 Agent。用户用自然语言描述人数、菜系、过敏、忌口、疾病和烹饪限制，系统基于 2,000 条本地菜谱（1,574 条可推荐）结合**统一语义理解、正向多槽位 RRF 向量检索、确定性硬安全复检、逐人营养核算与脱敏执行时间线**规划菜单，并支持多轮局部换菜、锁菜与份量微调。项目源自浙江省大学生人工智能竞赛“方太”专项赛的团队作品。
 
 ![约束校验、局部换菜与逐人营养的实机演示](docs/demo.gif)
+
+## 工程导览
+
+[量化基准与架构战报](docs/PORTFOLIO_BENCHMARK_REPORT.md) · [架构图与调用链](ARCHITECTURE.md) · [技术审计与优化](PROJECT_AUDIT.md) · [测试报告](TEST_REPORT.md) · [部署及回退](DEPLOYMENT.md)
+
+## 核心量化亮点（100 条独立基准 + 30 条未见盲测 + 在线多并发实测）
+
+| 评估维度 | 核心指标 | 实测结果 |
+|---|---|---|
+| **自然语言理解（80 条基准）** | 复杂条件 / 过敏保留 / 成员归属 | 67.5% → **100.0%** / 92.9% → **100.0%** / 11.1% → **100.0%** |
+| **开放域盲测（30 条未见口语）** | 盲测准确率 / 过敏保留 / 幻觉率 | **96.67%**（29/30）/ **100.0%** / **0.0%** |
+| **真实 RAGFlow 检索（93 条 IR）** | `Hit@10` / `Precision@10` / `MRR` / `NDCG@10` | **98.92%** / **71.42%** / **0.9512** / **0.9086** |
+| **检索对最终菜单贡献** | 并行分槽 RRF + 检索优先控钠 | **38.30% → 60.59%**（首份菜单 `P95 = 1.61s`） |
+| **在线多并发（1 / 5 / 10 并发）** | 事件循环卸载 + 信号量限流 | **0% 错误 / 0 跨会话串扰**，5 并发 `P50` **8.64s → 2.66s (-69.2%)** |
+| **自动化回归 & CI 门禁** | `pytest` + 离线基准门禁 | **49 passed, 0 failed**（[.github/workflows/ci.yml](.github/workflows/ci.yml)） |
+
+原生 HTML、CSS 和 JavaScript 前端通过 FastAPI 调用 Python 规划器。默认本地运行，可选 RAGFlow 检索与后台解释、Redis 会话。营养为工程估算（保留已知值与缺失字段，绝不编造数值）；当前嘌呤无完整值，不能以菜单生成成功替代临床营养核验。详细实测数据与复跑口径见 [量化基准与架构战报](docs/PORTFOLIO_BENCHMARK_REPORT.md)。
 
 ## 可以直接体验
 
@@ -15,7 +34,7 @@
 
 ### Docker 启动
 
-需要 Docker 和 Compose v2.24 或更新版本。在仓库根目录执行：
+需要 Docker 和 Compose v2.24 或更新版本。在仓库根目录执行
 
 ```bash
 docker compose up --build -d --wait
@@ -71,13 +90,16 @@ flowchart LR
 
 | 功能 | 入口 |
 | --- | --- |
-| HTTP / SSE 与网页 | [app/main.py](app/main.py)、[app/static_8003](app/static_8003) |
-| 条件解析、会话、换菜 | [app/intent.py](app/intent.py)、[app/dialogue.py](app/dialogue.py)、[app/service.py](app/service.py) |
-| 检索、规划、复检 | [app/retrieval.py](app/retrieval.py)、[app/planner.py](app/planner.py)、[app/service.py](app/service.py) |
-| 营养证据与账本 | [app/nutrition_evidence.py](app/nutrition_evidence.py)、[app/nutrition_ledger.py](app/nutrition_ledger.py) |
+| HTTP / SSE 与左右分栏工作台 | [app/main.py](app/main.py)、[app/static_8003](app/static_8003) |
+| 统一语义理解、对话路由与会话 | [app/nlu.py](app/nlu.py)、[app/intent.py](app/intent.py)、[app/dialogue.py](app/dialogue.py)、[app/chat_router.py](app/chat_router.py) |
+| 正向 RRF 检索、推荐编排与规划 | [app/retrieval_pipeline.py](app/retrieval_pipeline.py)、[app/recommendation_flow.py](app/recommendation_flow.py)、[app/planner.py](app/planner.py) |
+| 约束报告、后台说明与执行追踪 | [app/constraint_report.py](app/constraint_report.py)、[app/agent_tasks.py](app/agent_tasks.py)、[app/execution_trace.py](app/execution_trace.py)、[app/service.py](app/service.py) |
+| 营养证据、账本与评估基准 | [app/nutrition_evidence.py](app/nutrition_evidence.py)、[app/nutrition_ledger.py](app/nutrition_ledger.py)、[app/evaluation.py](app/evaluation.py) |
 
 ```bash
 python -m pytest -q
+python scripts/eval_retrieval_recall.py --mode local
+python scripts/eval_blind_nlu.py
 ```
 
 ## 测试数据与结果
@@ -92,6 +114,11 @@ python -m pytest -q
 | 热量与主食份量 | “帮我推荐一份适合高血糖患者的午餐。” → “这个热量是不是有点高？” → “那能不能减少一点主食？” | 热量回复包含千卡数值；主食按 0.8 份调整，菜品保持不变 |
 | 账本增量复核 | 用南瓜和一个初始成分未知的食材构造两道测试菜，再分别新增无关成分和缺失成分 | 新增无关成分时复用两条记录；补上缺失成分时仅重建受影响的一条 |
 
-发布基线 `27945b2` 的 **5 项 pytest 回归和 Docker HTTP 校验均通过**。HTTP 校验从运行中的服务读取 2,000 条已校验账本记录，并完成三道粤菜推荐。[查看 GitHub Actions 运行记录](https://github.com/Avaritia-hub/recipe-agent-portfolio/actions/runs/47776273218)
+历史发布基线 `27945b2` 的 **5 项 pytest 回归和 Docker HTTP 校验均通过**。HTTP 校验从运行中的服务读取 2,000 条已校验账本记录，并完成三道粤菜推荐。[查看 GitHub Actions 运行记录](https://github.com/Avaritia-hub/recipe-agent-portfolio/actions/runs/47776273218)
 
 复跑命令为 `python -m pytest -q`。启动服务后，用 [scripts/smoke.py](scripts/smoke.py) 进行 HTTP 校验。数据出处及营养估算口径见[数据和署名](docs/DATA_AND_CREDITS.md)。
+
+
+## 后续规划
+
+优先补齐可追溯的营养证据，建设多人否定与指代回放集、检索相关性标注和延时基线。随后逐步拆分对话状态更新与规划，增加跨进程任务恢复和身份认证。演示默认限本机使用，公开分发前请复核数据许可及私有文件排除清单。

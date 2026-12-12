@@ -122,26 +122,86 @@ class SodiumBudget:
                 candidates[role(recipe)].append((sum(values), -preference(recipe), recipe.id, recipe))
         for items in candidates.values():
             items.sort(key=lambda item: item[:3])
-        ids = {recipe.id for recipe in current}
-        slots = sorted(
-            (i for i, recipe in enumerate(current) if recipe.id not in locked and self.dose(recipe)[1] != "unknown"),
-            key=lambda i: sum((value or 0) * over for value, over in zip(self.dose(current[i])[0], excess)),
-            reverse=True,
-        )
-        for index in slots:
-            recipe = current[index]
-            alternatives = [
-                item[3] for item in candidates[role(recipe)]
-                if item[2] not in ids and (not complete_demo_macros(recipe) or complete_demo_macros(item[3]))
-            ][:5]
-            best = None
-            for candidate in alternatives:
-                tentative = [*current[:index], candidate, *current[index + 1:]]
-                new_excess = self.excess(self.totals(tentative))
-                if any(x > y + 1e-9 for x, y in zip(new_excess, excess)) or sum(new_excess) >= sum(excess) - 1e-9:
-                    continue
-                if (best is None or sum(new_excess) < best[0]) and compliant(tentative):
-                    best = sum(new_excess), tentative, (recipe.id, candidate.id)
-            if best:
-                return best[1], original, [best[2]]
-        return current, original, []
+        swaps: list[tuple[str, str]] = []
+        for _ in range(len(current)):
+            excess = self.excess(self.totals(current))
+            if not any(excess):
+                break
+            ids = {recipe.id for recipe in current}
+            slots = sorted(
+                (i for i, recipe in enumerate(current) if recipe.id not in locked and self.dose(recipe)[1] != "unknown"),
+                key=lambda i: sum((value or 0) * over for value, over in zip(self.dose(current[i])[0], excess)),
+                reverse=True,
+            )
+            swapped = False
+            for index in slots:
+                recipe = current[index]
+                alternatives = [
+                    item[3] for item in candidates[role(recipe)]
+                    if item[2] not in ids and (not complete_demo_macros(recipe) or complete_demo_macros(item[3]))
+                ][:12]
+                best = None
+                for candidate in alternatives:
+                    tentative = [*current[:index], candidate, *current[index + 1:]]
+                    new_excess = self.excess(self.totals(tentative))
+                    if any(x > y + 1e-9 for x, y in zip(new_excess, excess)) or sum(new_excess) >= sum(excess) - 1e-9:
+                        continue
+                    if (best is None or sum(new_excess) < best[0]) and compliant(tentative):
+                        best = sum(new_excess), tentative, (recipe.id, candidate.id)
+                if best:
+                    current = best[1]
+                    swaps.append(best[2])
+                    swapped = True
+                    break
+            if not swapped:
+                break
+        return current, original, swaps
+
+    def reduce_calories(self, menu, pool, locked, role, compliant, preference, dish_calories, max_meal_calories):
+        current = list(menu)
+        if not max_meal_calories or not current:
+            return current, []
+        def total_cal(items):
+            vals = [dish_calories(r) for r in items]
+            return sum(vals) if all(v is not None for v in vals) else None
+        swaps: list[tuple[str, str]] = []
+        candidates = defaultdict(list)
+        for recipe in pool:
+            cal = dish_calories(recipe)
+            if cal is not None:
+                candidates[role(recipe)].append((cal, -preference(recipe), recipe.id, recipe))
+        for items in candidates.values():
+            items.sort(key=lambda item: item[:3])
+        for _ in range(len(current)):
+            cur_cal = total_cal(current)
+            if cur_cal is None or cur_cal <= max_meal_calories * 1.2:
+                break
+            ids = {r.id for r in current}
+            slots = sorted(
+                (i for i, r in enumerate(current) if r.id not in locked and dish_calories(r) is not None),
+                key=lambda i: dish_calories(current[i]) or 0,
+                reverse=True,
+            )
+            swapped = False
+            for index in slots:
+                recipe = current[index]
+                cur_dish_cal = dish_calories(recipe) or 0
+                alternatives = [
+                    item[3] for item in candidates[role(recipe)]
+                    if item[2] not in ids and item[0] < cur_dish_cal - 20
+                    and (not complete_demo_macros(recipe) or complete_demo_macros(item[3]))
+                ][:12]
+                for candidate in alternatives:
+                    tentative = [*current[:index], candidate, *current[index + 1:]]
+                    if any(self.excess(self.totals(tentative))):
+                        continue
+                    if compliant(tentative):
+                        current = tentative
+                        swaps.append((recipe.id, candidate.id))
+                        swapped = True
+                        break
+                if swapped:
+                    break
+            if not swapped:
+                break
+        return current, swaps

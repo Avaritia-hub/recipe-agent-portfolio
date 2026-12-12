@@ -129,11 +129,18 @@ def dimensions(result, state):
         not task_failures and nutrition != 'violated' and
         protein not in {'unknown','estimated_unmet'} and
         len(dishes) == requested and requested > 0 and
-        safety in {'checked', 'unknown'}
+        safety == 'checked' and result.constraint_report.all_task_hard_satisfied
     )
     sodium = next((entry.value for entry in result.constraint_report.entries if entry.key == "sodium_budget"), {})
+    unmet_reasons = list(result.planner_trace.get("unmet_budget_reasons", []))
+    budget_status = result.planner_trace.get("nutrition_budget_status") or (
+        "unmet_target_fallback" if unmet_reasons or sodium.get("status") == "over_limit"
+        else "within_target" if sodium.get("status") == "within_limit" else "insufficient_data"
+    )
     return {'operation':'pending', 'menu_completeness':'complete' if len(dishes)==requested and requested>0 else 'incomplete',
             'sodium_budget': sodium.get('status', 'unknown'),
+            'nutrition_budget_status': budget_status,
+            'unmet_budget_reasons': unmet_reasons,
             'recipe_authenticity':'unknown' if not dishes else 'catalog_verified' if report.catalog_verified else 'unverified',
             'ingredient_safety':safety, 'task_constraints':'unsatisfied' if task_failures or not result.constraint_report.all_task_hard_satisfied else 'satisfied',
             'disease_nutrition':nutrition,'protein_goal':protein,'nutrition_coverage':coverage,'valid_recommendation':valid,

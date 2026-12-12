@@ -5,7 +5,21 @@
     "edible_portion":"https://fdc.nal.usda.gov/Foundation_Foods_Documentation/",
     "yield":"https://www.ars.usda.gov/research/publications/publication/?seqNo115=287023"
   },
-  "density":{},
+  "density":{
+    "水":{"g_per_ml":1.0,"source_url":"https://fdc.nal.usda.gov/food-details/173647/nutrients","basis":"USDA FDC 173647: 1 liter = 1000 g"},
+    "牛奶":{"g_per_ml":1.031,"source_url":"https://fdc.nal.usda.gov/food-details/171265/nutrients","basis":"USDA FDC 171265: 1 cup (236.59 ml) = 244 g"},
+    "食用油":{"g_per_ml":0.921,"source_url":"https://fdc.nal.usda.gov/food-details/171411/nutrients","basis":"USDA FDC 171411: 1 cup (236.59 ml) = 218 g"},
+    "油":{"g_per_ml":0.921,"source_url":"https://fdc.nal.usda.gov/food-details/171411/nutrients","basis":"USDA FDC 171411: 1 cup (236.59 ml) = 218 g"},
+    "花生油":{"g_per_ml":0.921,"source_url":"https://fdc.nal.usda.gov/food-details/171411/nutrients","basis":"USDA FDC 171411: 1 cup (236.59 ml) = 218 g"},
+    "麻油":{"g_per_ml":0.921,"source_url":"https://fdc.nal.usda.gov/food-details/171411/nutrients","basis":"USDA FDC 171411: 1 cup (236.59 ml) = 218 g"},
+    "生抽":{"g_per_ml":1.078,"source_url":"https://fdc.nal.usda.gov/food-details/174277/nutrients","basis":"USDA FDC 174277: 1 cup (236.59 ml) = 255 g"},
+    "酱油":{"g_per_ml":1.078,"source_url":"https://fdc.nal.usda.gov/food-details/174277/nutrients","basis":"USDA FDC 174277: 1 cup (236.59 ml) = 255 g"},
+    "蚝油":{"g_per_ml":1.217,"source_url":"https://fdc.nal.usda.gov/food-details/174529/nutrients","basis":"USDA FDC 174529: 1 tbsp (14.79 ml) = 18 g"},
+    "耗油":{"g_per_ml":1.217,"source_url":"https://fdc.nal.usda.gov/food-details/174529/nutrients","basis":"USDA FDC 174529: 1 tbsp (14.79 ml) = 18 g (蚝油别名)"},
+    "料酒":{"g_per_ml":1.0,"source_url":"https://fdc.nal.usda.gov/food-details/2071363/nutrients","basis":"USDA FDC 2071363: cooking wine aqueous ~1.0 g/ml (2 tbsp = 30 ml)"},
+    "醋":{"g_per_ml":1.01,"source_url":"https://fdc.nal.usda.gov/food-details/173469/nutrients","basis":"USDA FDC 173469: 1 cup (236.59 ml) = 239 g"},
+    "蜂蜜":{"g_per_ml":1.433,"source_url":"https://fdc.nal.usda.gov/food-details/169640/nutrients","basis":"USDA FDC 169640: 1 cup (236.59 ml) = 339 g"}
+  },
   "edible_fraction":{},
   "retention_by_food_method":{},
   "yield_by_recipe":{},

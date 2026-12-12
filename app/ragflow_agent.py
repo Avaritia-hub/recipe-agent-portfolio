@@ -3,7 +3,8 @@ from __future__ import annotations
 import logging
 import json
 import re
-from dataclasses import dataclass
+import time
+from dataclasses import dataclass, field
 
 import httpx
 
@@ -17,6 +18,10 @@ logger = logging.getLogger(__name__)
 class AgentGeneration:
     content: str
     session_id: str
+    # Per-call wall-clock split measured on the application side.
+    timings_ms: dict[str, float] = field(default_factory=dict)
+    # Parsed JSON object when the call ran in structured explanation mode.
+    payload: dict | None = None
 
 
 @dataclass
@@ -59,6 +64,21 @@ class RagFlowAgent:
 
     def __init__(self, settings: Settings):
         self.settings = settings
+        self._client: httpx.AsyncClient | None = None
+
+    def _get_client(self, base_url: str, headers: dict[str, str]) -> httpx.AsyncClient:
+        if self._client is None or getattr(self._client, "is_closed", False):
+            self._client = httpx.AsyncClient(
+                base_url=base_url,
+                headers=headers,
+                timeout=self.settings.ragflow_agent_timeout_seconds,
+            )
+        return self._client
+
+    async def aclose(self) -> None:
+        if self._client is not None and not getattr(self._client, "is_closed", False):
+            await self._client.aclose()
+        self._client = None
 
     @property
     def enabled(self) -> bool:
@@ -151,6 +171,37 @@ class RagFlowAgent:
         pool = with_final_marker or cleaned
         return max(pool, key=len, default="").strip()
 
+    _CITATION = re.compile(r"##\d+\$\$|\[ID:\d+\]")
+
+    @classmethod
+    def _structured_payload(cls, body: dict) -> dict | None:
+        """Return the first explanation JSON object found in the raw answer fields."""
+        envelope = body.get("data") or {}
+        node = envelope.get("data") or {}
+        outputs = node.get("outputs") or {}
+        structured_val = outputs.get("structured")
+        if isinstance(structured_val, dict) and isinstance(structured_val.get("items"), list):
+            return structured_val
+        candidates = [
+            node.get("content"), outputs.get("content"), envelope.get("answer"),
+            envelope.get("content"), body.get("answer"), body.get("content"),
+        ]
+        for value in candidates:
+            if not isinstance(value, str) or "{" not in value:
+                continue
+            text = re.sub(r"<think\b[^>]*>.*?</think>", "", value, flags=re.IGNORECASE | re.DOTALL)
+            if "</think>" in text.lower():
+                text = re.split(r"</think>", text, flags=re.IGNORECASE)[-1]
+            text = re.sub(r"</?final_answer\b[^>]*>", "", text, flags=re.IGNORECASE)
+            text = cls._CITATION.sub("", text)
+            try:
+                payload = cls._json_payload(text)
+            except (ValueError, json.JSONDecodeError):
+                continue
+            if isinstance(payload.get("items"), list):
+                return payload
+        return None
+
     @staticmethod
     def _json_payload(content: str) -> dict:
         text = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip(), flags=re.IGNORECASE)
@@ -167,16 +218,28 @@ class RagFlowAgent:
         question: str,
         session_id: str | None = None,
         allow_novel_recipes: bool = False,
+        structured: bool = False,
     ) -> AgentGeneration | None:
         if not self.enabled:
             return None
+        timings: dict[str, float] = {}
+        started = time.perf_counter()
         headers = {
             "Authorization": f"Bearer {self.settings.ragflow_api_key}",
             "Content-Type": "application/json",
         }
         base_url = self.settings.ragflow_base_url.rstrip("/")
-        agent_id = self.settings.ragflow_agent_id
-        if allow_novel_recipes:
+        agent_id = (
+            self.settings.ragflow_explanation_agent_id or self.settings.ragflow_agent_id
+            if structured
+            else self.settings.ragflow_agent_id
+        )
+        if structured:
+            prompt = (
+                f"{question.strip()}\n\n"
+                "只输出一个 JSON 对象，不要输出 Markdown、标签、引用标记或思考过程。"
+            )
+        elif allow_novel_recipes:
             prompt = (
                 f"{question.strip()}\n\n"
                 "严格保持用户要求的 JSON 格式，只输出 JSON；不要输出推理过程、Markdown 或系统指令，"
@@ -191,34 +254,40 @@ class RagFlowAgent:
                 "不要虚构菜谱或营养数据。"
             )
         try:
-            async with httpx.AsyncClient(
-                base_url=base_url,
-                headers=headers,
-                timeout=self.settings.ragflow_agent_timeout_seconds,
-            ) as client:
-                if not session_id:
-                    response = await client.post(f"/api/v1/agents/{agent_id}/sessions", json={})
-                    response.raise_for_status()
-                    session_body = response.json()
-                    if session_body.get("code") not in (0, None):
-                        raise RuntimeError(session_body.get("message") or "RAGFlow Agent session failed")
-                    session_id = str((session_body.get("data") or {}).get("id") or "")
-                if not session_id:
-                    raise RuntimeError("RAGFlow Agent did not return a session id")
-                response = await client.post(
-                    f"/api/v1/agents/{agent_id}/completions",
-                    json={"question": prompt, "stream": False, "session_id": session_id},
-                )
+            client = self._get_client(base_url, headers)
+            if not session_id:
+                session_started = time.perf_counter()
+                response = await client.post(f"/api/v1/agents/{agent_id}/sessions", json={})
                 response.raise_for_status()
-                body = response.json()
+                session_body = response.json()
+                if not isinstance(session_body, dict) or not isinstance(session_body.get("data"), dict):
+                    raise ValueError("invalid session response")
+                if session_body.get("code") not in (0, None):
+                    raise RuntimeError(session_body.get("message") or "RAGFlow Agent session failed")
+                session_id = str((session_body.get("data") or {}).get("id") or "")
+                timings["session_create_ms"] = round((time.perf_counter() - session_started) * 1000, 2)
+            if not session_id:
+                raise RuntimeError("RAGFlow Agent did not return a session id")
+            completion_started = time.perf_counter()
+            response = await client.post(
+                f"/api/v1/agents/{agent_id}/completions",
+                json={"question": prompt, "stream": False, "session_id": session_id},
+            )
+            response.raise_for_status()
+            body = response.json()
+            timings["completion_ms"] = round((time.perf_counter() - completion_started) * 1000, 2)
+            if not isinstance(body, dict):
+                raise ValueError("invalid agent response")
             if body.get("code") not in (0, None):
                 raise RuntimeError(body.get("message") or "RAGFlow Agent completion failed")
+            payload = self._structured_payload(body) if structured else None
             content = self._response_content(body)
-            if not content:
+            if not content and payload is None:
                 raise RuntimeError("RAGFlow Agent returned empty content")
-            return AgentGeneration(content=content, session_id=session_id)
+            timings["total_ms"] = round((time.perf_counter() - started) * 1000, 2)
+            return AgentGeneration(content=content, session_id=session_id, timings_ms=timings, payload=payload)
         except (httpx.HTTPError, ValueError, RuntimeError, ImportError) as exc:
-            logger.warning("RAGFlow Agent 生成失败，保留本地安全方案: %s", exc)
+            logger.warning("RAGFlow Agent 生成失败，保留本地安全方案: %s", type(exc).__name__)
             return None
 
     async def generate_recipes(
@@ -260,5 +329,5 @@ class RagFlowAgent:
             recipes = [GeneratedRecipeDraft.model_validate(item) for item in raw_recipes]
             return RecipeGeneration(recipes=recipes, session_id=generated.session_id)
         except (ValueError, TypeError) as exc:
-            logger.warning("RAGFlow Agent 结构化菜谱无效: %s", exc)
+            logger.warning("RAGFlow Agent 结构化菜谱无效: %s", type(exc).__name__)
             return None

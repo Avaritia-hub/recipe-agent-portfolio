@@ -135,6 +135,7 @@ async def _run_chat(
             prefer_shared_ingredients=request.prefer_shared_ingredients,
             occasion=request.occasion,
             output_mode=request.output_mode,
+            allow_new_session=not bool(request.requested_session_id),
         )
     )
     if unknown_user:

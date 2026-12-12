@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
 
     app_name: str = "食谱 Agent"
     recipe_data_path: Path = Path("data/recipes.csv")
@@ -44,16 +44,23 @@ class Settings(BaseSettings):
     ragflow_memory_id: str = ""
     ragflow_memory_timeout_seconds: float = 2.0
     ragflow_agent_id: str = ""
+    ragflow_explanation_agent_id: str = ""
     ragflow_agent_enabled: bool = False
     ragflow_agent_timeout_seconds: float = 180.0
-    ragflow_agent_background_timeout_seconds: float = 60.0
+    ragflow_agent_background_timeout_seconds: float = 25.0
+    explanation_mode: Literal["ragflow", "direct_model"] = "ragflow"
     ragflow_realtime_generation_timeout_seconds: float = 12.0
     ragflow_realtime_generation_retries: int = 1
     ragflow_constraint_semantic_enabled: bool = False
     ragflow_constraint_chat_id: str = ""
     ragflow_constraint_timeout_seconds: float = 3.0
     session_ttl_seconds: int = 3600
+    session_max_items: int = 2000
     redis_url: str = ""
+    api_auth_token: str = ""
+    expose_debug_session_details: bool = False
+    audit_log_enabled: bool = True
+    audit_log_path: Path = Path("var/audit/events.jsonl")
     dialogue_model_enabled: bool = False
     dialogue_model_base_url: str = "https://api.deepseek.com/v1"
     dialogue_model_name: str = ""

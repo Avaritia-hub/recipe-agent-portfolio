@@ -1,5 +1,7 @@
+import logging
 from functools import lru_cache
 
+from app.audit_log import AuditLogger
 from app.catalog import RecipeCatalog
 from app.config import get_settings
 from app.constraints import ConstraintEngine
@@ -27,10 +29,11 @@ def get_service() -> RecommendationService:
     if settings.redis_url:
         try:
             sessions = RedisSessionStore(settings.redis_url, settings.session_ttl_seconds)
-        except Exception:
-            sessions = SessionStore(settings.session_ttl_seconds)
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Redis unavailable (%s), using process-local sessions", type(exc).__name__)
+            sessions = SessionStore(settings.session_ttl_seconds, max_sessions=settings.session_max_items)
     else:
-        sessions = SessionStore(settings.session_ttl_seconds)
+        sessions = SessionStore(settings.session_ttl_seconds, max_sessions=settings.session_max_items)
     return RecommendationService(
         catalog=catalog,
         constraints=ConstraintEngine(),
@@ -51,6 +54,7 @@ def get_service() -> RecommendationService:
         dialogue_model=DialogueModel(settings) if settings.dialogue_model_enabled else None,
         ragflow_agent=RagFlowAgent(settings),
         profiles=get_profiles(),
+        audit_logger=AuditLogger(settings.audit_log_path, enabled=settings.audit_log_enabled),
     )
 
 

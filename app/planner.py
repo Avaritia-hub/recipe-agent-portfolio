@@ -91,6 +91,20 @@ class MealPlanner:
                 return minutes
         return 30
 
+    DIVERSITY_FAMILIES = {
+        "鸡蛋": "蛋类", "土鸡蛋": "蛋类", "柴鸡蛋": "蛋类", "鹌鹑蛋": "蛋类",
+        "鸭蛋": "蛋类", "鹅蛋": "蛋类", "皮蛋": "蛋类", "咸蛋": "蛋类",
+        "鸡蛋清": "蛋类", "鸡蛋黄": "蛋类", "蛋清": "蛋类", "蛋黄": "蛋类",
+        "鸡肉": "鸡肉", "鸡胸肉": "鸡肉", "鸡腿": "鸡肉", "鸡翅": "鸡肉",
+        "乌鸡": "鸡肉", "三黄鸡": "鸡肉", "鸡胗": "鸡肉", "鸡爪": "鸡肉",
+        "猪肉": "猪肉", "五花肉": "猪肉", "排骨": "猪肉", "猪蹄": "猪肉",
+        "猪肝": "猪肉", "瘦肉": "猪肉", "肉末": "猪肉", "肉丝": "猪肉",
+        "培根": "猪肉", "火腿": "猪肉", "腊肉": "猪肉",
+        "牛肉": "牛肉", "牛腩": "牛肉", "肥牛": "牛肉", "牛排": "牛肉", "牛筋": "牛肉",
+        "豆腐": "豆制品", "嫩豆腐": "豆制品", "老豆腐": "豆制品", "内酯豆腐": "豆制品",
+        "千页豆腐": "豆制品", "豆皮": "豆制品", "腐竹": "豆制品",
+    }
+
     @classmethod
     def _main_ingredients(cls, recipe: Recipe) -> set[str]:
         result = set()
@@ -100,14 +114,40 @@ class MealPlanner:
                 result.add(name)
         return result
 
+    @classmethod
+    def _diversity_ingredients(cls, recipe: Recipe) -> set[str]:
+        result = set()
+        for ingredient in recipe.ingredients:
+            name = ingredient.name.strip()
+            if not name or name in cls.SEASONINGS or any(item in name for item in cls.SEASONINGS if len(item) > 1):
+                continue
+            normalized = normalize_term(name)
+            result.add(cls.DIVERSITY_FAMILIES.get(name) or cls.DIVERSITY_FAMILIES.get(normalized) or normalized)
+            if len(result) >= 3:
+                break
+        return result
+
     @staticmethod
     def _target_roles(dish_count: int, task: TaskConstraints | None = None) -> Counter[str]:
         task = task or TaskConstraints()
-        if dish_count == 1:
+        if task.meal_type == "早餐" and task.meal_template not in {"dishes_one_soup", "four_dishes_one_soup", "banquet"}:
+            if dish_count == 1:
+                return Counter({CourseRole.STAPLE.value: 1})
+            if dish_count == 2:
+                targets = Counter({CourseRole.STAPLE.value: 1, CourseRole.BEVERAGE.value: 1})
+            elif dish_count == 3:
+                targets = Counter({CourseRole.STAPLE.value: 1, CourseRole.MEAT_MAIN.value: 1, CourseRole.BEVERAGE.value: 1})
+            else:
+                soup = 1
+                staple = 1
+                remaining = dish_count - soup - staple
+                meat = max(1, round(remaining * 0.45))
+                targets = Counter({CourseRole.MEAT_MAIN.value: meat, CourseRole.VEGETABLE.value: remaining - meat, CourseRole.SOUP.value: soup, CourseRole.STAPLE.value: staple})
+        elif dish_count == 1:
             return Counter({CourseRole.STAPLE.value: 1})
-        if dish_count == 2:
+        elif dish_count == 2:
             return Counter({CourseRole.MEAT_MAIN.value: 1, CourseRole.VEGETABLE.value: 1})
-        if task.meal_template in {"dishes_one_soup", "four_dishes_one_soup"}:
+        elif task.meal_template in {"dishes_one_soup", "four_dishes_one_soup"}:
             soup = 1
             remaining = dish_count - soup
             meat = max(1, round(remaining * 0.45))
@@ -116,13 +156,29 @@ class MealPlanner:
                 CourseRole.VEGETABLE.value: remaining - meat,
                 CourseRole.SOUP.value: soup,
             })
-        if dish_count == 3:
-            return Counter({CourseRole.MEAT_MAIN.value: 1, CourseRole.VEGETABLE.value: 1, CourseRole.STAPLE.value: 1})
-        soup = 1
-        staple = 1
-        remaining = dish_count - soup - staple
-        meat = max(1, round(remaining * 0.45))
-        return Counter({CourseRole.MEAT_MAIN.value: meat, CourseRole.VEGETABLE.value: remaining - meat, CourseRole.SOUP.value: soup, CourseRole.STAPLE.value: staple})
+        elif dish_count == 3:
+            targets = Counter({CourseRole.MEAT_MAIN.value: 1, CourseRole.VEGETABLE.value: 1, CourseRole.STAPLE.value: 1})
+        else:
+            soup = 1
+            staple = 1
+            remaining = dish_count - soup - staple
+            meat = max(1, round(remaining * 0.45))
+            targets = Counter({CourseRole.MEAT_MAIN.value: meat, CourseRole.VEGETABLE.value: remaining - meat, CourseRole.SOUP.value: soup, CourseRole.STAPLE.value: staple})
+        forbidden = {r.value for r in task.forbidden_roles} | {
+            r.value for r, m in task.max_role_counts.items() if m <= 0
+        }
+        removed = sum(targets.pop(role, 0) for role in forbidden if role in targets)
+        if removed:
+            fallbacks = (
+                (CourseRole.SOUP.value, CourseRole.MEAT_MAIN.value, CourseRole.VEGETABLE.value)
+                if task.meal_type == "早餐"
+                else (CourseRole.VEGETABLE.value, CourseRole.MEAT_MAIN.value, CourseRole.SOUP.value)
+            )
+            for fallback in fallbacks:
+                if fallback not in forbidden:
+                    targets[fallback] += removed
+                    break
+        return targets
 
     def _matches_flavor_preference(self, recipe: Recipe, preference: str) -> bool:
         tags = [tag.lower() for tag in recipe.tags]
@@ -156,15 +212,23 @@ class MealPlanner:
 
     @classmethod
     def _health_score(cls, recipe: Recipe, profiles: list[UserProfile]) -> float:
-        """Prefer higher-quality carbohydrate sources for glucose-sensitive diners."""
-        if not any({"高血糖", "糖尿病"}.intersection(profile.diseases) for profile in profiles):
-            return 0.0
+        """Adjust clinical/physiological nutrition quality signals (sugar, heavy fats, elderly spice)."""
         text = " ".join([recipe.name, *recipe.tags, *(item.name for item in recipe.ingredients)])
         score = 0.0
-        if cls.role(recipe) == CourseRole.STAPLE.value and any(token in text for token in cls.WHOLE_GRAIN_TOKENS):
-            score += 8.0
-        if any(token in text for token in cls.SWEET_STAPLE_TOKENS):
-            score -= 10.0
+        has_glucose = any({"高血糖", "糖尿病"}.intersection(profile.diseases) for profile in profiles)
+        has_bp = any("高血压" in profile.diseases for profile in profiles)
+        is_elderly = any((profile.age is not None and profile.age >= 65) or "老人" in profile.special_populations or {"软烂", "清淡"} & set(profile.preferences) for profile in profiles)
+        if has_glucose:
+            if cls.role(recipe) == CourseRole.STAPLE.value and any(token in text for token in cls.WHOLE_GRAIN_TOKENS):
+                score += 8.0
+            if any(token in text for token in cls.SWEET_STAPLE_TOKENS):
+                score -= 10.0
+        if has_glucose or has_bp:
+            if any(token in text for token in ("奶油", "淡奶油", "黄油", "奶油奶酪", "炼乳", "肥肉", "五花肉")):
+                score -= 16.0
+        if is_elderly:
+            if any(token in text for token in ("辣", "麻辣", "香辣", "辣子鸡", "花椒", "小米辣", "干辣椒")):
+                score -= 16.0
         return score
 
     def _matches_requested_flavor(self, recipe: Recipe, profiles: list[UserProfile]) -> bool:
@@ -303,19 +367,33 @@ class MealPlanner:
             return False
         if any(ingredient_matches(v, i.name) for v in task.unavailable_ingredients for i in recipe.ingredients):
             return False
+        if task.max_sodium_per_person_mg is not None or task.max_sodium_total_mg is not None:
+            cured_terms = ("咸肉", "腊肉", "咸鱼", "榨菜", "咸菜", "酱菜", "火腿", "香肠", "培根", "午餐肉")
+            requested = {normalize_term(v) for v in task.required_ingredients}
+            if any(term in i.name and normalize_term(i.name) not in requested for term in cured_terms for i in recipe.ingredients):
+                return False
         role = cls.role(recipe)
         if role in {r.value for r in task.forbidden_roles}:
             return False
         text = " ".join([recipe.name, recipe.cooking_method or "", *recipe.steps])
         if any(term in text for term in task.forbidden_methods):
             return False
-        if task.meal_type and recipe.meal_types and task.meal_type not in recipe.meal_types:
+        expected_meal = "下午茶" if task.meal_type == "加餐" else task.meal_type
+        if expected_meal and expected_meal not in recipe.meal_types:
             return False
-        optional_course_roles = {
-            CourseRole.DESSERT.value,
-            CourseRole.SNACK.value,
-            CourseRole.BEVERAGE.value,
-        }
+        if task.meal_type == "早餐":
+            optional_course_roles = {
+                CourseRole.DESSERT.value,
+                CourseRole.SNACK.value,
+            }
+        elif task.meal_type in {"下午茶", "加餐"}:
+            optional_course_roles = set()
+        else:
+            optional_course_roles = {
+                CourseRole.DESSERT.value,
+                CourseRole.SNACK.value,
+                CourseRole.BEVERAGE.value,
+            }
         explicitly_requested_roles = {item.value for item in task.required_roles}
         if role in optional_course_roles and role not in explicitly_requested_roles:
             return False
@@ -426,7 +504,7 @@ class MealPlanner:
             self._preference_score(item, profiles) + self._health_score(item, profiles)
             for item in recipes
         )
-        score -= sum(min((exposure_counts or {}).get(r.id, 0), 5) * 0.8 for r in recipes)
+        score -= sum(min((exposure_counts or {}).get(r.id, 0), 5) * 3.5 for r in recipes)
         roles = Counter(self.role(item) for item in recipes)
         targets = self._target_roles(len(recipes), task)
         score += sum(min(roles[role], count) * 8.0 for role, count in targets.items())
@@ -445,9 +523,16 @@ class MealPlanner:
         score += len({item.temperature for item in recipes if item.temperature}) * 0.3
         # Discourage repeating the same main food across several slots while
         # keeping ingredient reuse available when it was explicitly preferred.
-        main_counts = Counter(v for recipe in recipes for v in self._main_ingredients(recipe))
         if not prefer_shared_ingredients:
-            score -= sum(max(0, n - 1) for n in main_counts.values()) * 1.2
+            requested_items = {
+                self.DIVERSITY_FAMILIES.get(normalize_term(v), normalize_term(v))
+                for v in task.required_ingredients
+            }
+            diverse_counts = Counter(v for recipe in recipes for v in self._diversity_ingredients(recipe))
+            for key, count in diverse_counts.items():
+                if count > 1 and key not in requested_items:
+                    penalty = 20.0 if key == "蛋类" else 14.0
+                    score -= (count - 1) * penalty
         if prefer_shared_ingredients:
             ingredients = Counter(value for item in recipes for value in self._main_ingredients(item))
             score += sum(min(count - 1, 2) for count in ingredients.values() if count > 1) * 12.0
@@ -488,6 +573,15 @@ class MealPlanner:
                 value, goal = getattr(actual, field), getattr(target, field)
                 if value is not None and goal and (actual.data_version!='nutrition-evidence-v1' or NutritionCalculator.field_usable(actual,field)):
                     score -= min(abs(value - goal) / goal, 3) * weight
+            if actual.data_version == 'nutrition-evidence-v1':
+                if actual.calories_kcal is None:
+                    score -= 4.0
+                elif target.calories_kcal and actual.calories_kcal > target.calories_kcal * 1.2:
+                    score -= 12.0 + ((actual.calories_kcal - target.calories_kcal * 1.2) / target.calories_kcal) * 14.0
+                if actual.sodium_mg is None:
+                    score -= 4.0
+                elif target.sodium_mg and actual.sodium_mg > target.sodium_mg:
+                    score -= 18.0 + ((actual.sodium_mg - target.sodium_mg) / target.sodium_mg) * 20.0
             if "高血压" in profile.diseases and actual.sodium_mg and target.sodium_mg and actual.sodium_mg > target.sodium_mg * 1.2:
                 score -= 20
         score -= len(self.menu_hard_failures(list(recipes), task)) * 50
@@ -518,6 +612,7 @@ class MealPlanner:
         portion_allocations: dict | None = None,
         _complete_attempt: bool = True,
         previous_menu_names: frozenset[str] = frozenset(),
+        _budget_attempt: bool = True,
     ) -> list[Recipe]:
         task = task_constraints or TaskConstraints()
         candidate_priority = candidate_priority or {}
@@ -531,7 +626,7 @@ class MealPlanner:
                 score -= sum(budget.excess(budget.totals(combo))) * max(8, self.sodium_weight * 2)
             if macro_ready:
                 score += 5 * sum(r.id in macro_ready for r in combo)
-            return score + 0.35 * sum(candidate_priority.get(r.id, 0) for r in combo)
+            return score + 1.5 * sum(candidate_priority.get(r.id, 0) for r in combo)
         sodium_sensitive = any('高血压' in p.diseases or {'少盐', '低盐'}.intersection(p.preferences) for p in profiles)
         candidates = [item for item in candidates if self.recipe_allowed(item, task)]
         if max_cooking_minutes:
@@ -596,6 +691,8 @@ class MealPlanner:
             key=lambda item: self._preference_score(item, profiles)
             + self._health_score(item, profiles)
             + nutrition_summaries[item.id].coverage
+            - min((exposure_counts or {}).get(item.id, 0), 5) * 3.5
+            + (2.0 if (nutrition_summaries[item.id].calories_kcal is not None and (nutrition_summaries[item.id].calories_kcal / max(1, calculator.estimated_servings(item))) <= 380) else -2.0 if nutrition_summaries[item.id].calories_kcal is not None and (nutrition_summaries[item.id].calories_kcal / max(1, calculator.estimated_servings(item))) > 550 else 0.0)
             + (4 if self.role(item) in desired_roles else 0)
             + (6 if any(self.is_staple_type(item, value) for value in task.required_staple_types) else 0)
             + (6 if any(ingredient_matches(value, ingredient.name) for value in task.main_course_options for ingredient in item.ingredients) else 0),
@@ -627,7 +724,7 @@ class MealPlanner:
             - self._preference_score(item, profiles) * 0.5
             - (5 if item.id in macro_ready else 0)
             - self._health_score(item, profiles)
-            - 0.35 * candidate_priority.get(item.id, 0)
+            - 1.5 * candidate_priority.get(item.id, 0)
         )
         priority: list[Recipe] = []
         if hard_sodium_limit:
@@ -648,7 +745,7 @@ class MealPlanner:
         if task.required_methods:
             priority.extend([item for item in ranked if any(t in ' '.join([item.name, item.cooking_method or '', *item.steps]) for t in task.required_methods)][:8])
         for role in self._target_roles(dish_count, task):
-            priority.extend([item for item in ranked if self.role(item) == role][:4])
+            priority.extend([item for item in ranked if self.role(item) == role][:8])
         if task.required_staple_types:
             priority.extend([
                 item for item in ranked
@@ -771,10 +868,49 @@ class MealPlanner:
         if carbohydrate_balanced:
             feasible = carbohydrate_balanced
         ranked_feasible = sorted(feasible, key=combo_score, reverse=True)
+        def _within_soft_budget(combo: tuple[Recipe, ...]) -> bool:
+            if not budget_enabled or any(budget.excess(budget.totals(combo))):
+                return False
+            if any(budget.dose(item)[1] != "complete" for item in combo):
+                return False
+            for profile in profiles:
+                cal_goal = NutritionCalculator.target(profile, meal_type).calories_kcal or 600
+                cals = [nutrition_summaries[item.id].calories_kcal for item in combo]
+                if any(c is None for c in cals):
+                    return False
+                meal_cal = sum(c / max(1, NutritionCalculator.estimated_servings(item)) for c, item in zip(cals, combo)) * self._portion_factor(profile)
+                if meal_cal > cal_goal * 1.25:
+                    return False
+            return True
+        pick_pool = [combo for combo in ranked_feasible if _within_soft_budget(combo)] or ranked_feasible
         # Randomness is applied only after all hard constraints and nutrition
         # filters have produced feasible combinations. Confirmed recipes are
         # present in every feasible combination and therefore remain locked.
-        best = list(random.choice(ranked_feasible[:min(12, len(ranked_feasible))]))
+        best = list(random.choice(pick_pool[:min(6, len(pick_pool))]))
+        if _budget_attempt and not hard_sodium_limit and budget_enabled and dish_count >= 2 and not task.only_use_available and not _within_soft_budget(tuple(best)):
+            max_per_dish_sod = min(budget.targets) if budget.targets else 600.0
+            cal_goals = [NutritionCalculator.target(p, meal_type).calories_kcal or 600.0 for p in profiles]
+            max_per_dish_cal = max(420.0, min(cal_goals) * 0.9)
+            confirmed_ids = {r.id for r in confirmed}
+            bounded_pool = [
+                r for r in candidates
+                if r.id in confirmed_ids or (
+                    budget.dose(r)[1] == "complete"
+                    and max(budget.dose(r)[0]) <= max_per_dish_sod
+                    and nutrition_summaries[r.id].calories_kcal is not None
+                    and (nutrition_summaries[r.id].calories_kcal / max(1, NutritionCalculator.estimated_servings(r))) <= max_per_dish_cal
+                )
+            ]
+            if len(bounded_pool) >= dish_count and confirmed_ids.issubset({r.id for r in bounded_pool}):
+                bounded = self.choose(
+                    bounded_pool, profiles, dish_count, confirmed, max_cooking_minutes, prefer_shared_ingredients,
+                    task, meal_type, _balance_attempt=_balance_attempt, exposure_counts=exposure_counts,
+                    _nutrition_attempt=_nutrition_attempt, candidate_priority=candidate_priority,
+                    portion_allocations=portion_allocations, _complete_attempt=False,
+                    previous_menu_names=previous_menu_names, _budget_attempt=False,
+                )
+                if bounded and len(bounded) == dish_count and _within_soft_budget(tuple(bounded)):
+                    return bounded
         # The scored beam may lose every fully quantified combination early.
         # Search the stricter measured-field subset separately before accepting
         # an unquantifiable sodium result. All original hard constraints remain.
@@ -782,7 +918,7 @@ class MealPlanner:
             quantified = [r for r in candidates if nutrition_summaries[r.id].sodium_mg is not None and nutrition_summaries[r.id].coverage >= 0.6]
             if len(quantified) >= dish_count and {r.id for r in confirmed}.issubset(r.id for r in quantified):
                 verified = self.choose(quantified, profiles, dish_count, confirmed, max_cooking_minutes, prefer_shared_ingredients,
-                    task, meal_type, _balance_attempt=_balance_attempt, exposure_counts=exposure_counts, _nutrition_attempt=False, candidate_priority=candidate_priority, portion_allocations=portion_allocations, _complete_attempt=False, previous_menu_names=previous_menu_names)
+                    task, meal_type, _balance_attempt=_balance_attempt, exposure_counts=exposure_counts, _nutrition_attempt=False, candidate_priority=candidate_priority, portion_allocations=portion_allocations, _complete_attempt=False, previous_menu_names=previous_menu_names, _budget_attempt=_budget_attempt)
                 if verified and sodium_verified(verified):
                     return verified
         if _balance_attempt and dish_count >= 3 and not task.only_use_available and (not sodium_sensitive or all(nutrition_summaries[r.id].sodium_mg is not None for r in best)):
@@ -797,7 +933,7 @@ class MealPlanner:
             if sum(goals.values()) <= dish_count and any(actual[r] < n for r, n in goals.items()) and all(sum(self.role(r) == role for r in candidates) >= n for role, n in goals.items()):
                 balanced_task = task.model_copy(deep=True)
                 balanced_task.required_role_counts = {CourseRole(r): n for r, n in goals.items()}
-                balanced = self.choose(candidates, profiles, dish_count, confirmed, max_cooking_minutes, prefer_shared_ingredients, balanced_task, meal_type, _balance_attempt=False, exposure_counts=exposure_counts, _nutrition_attempt=_nutrition_attempt, candidate_priority=candidate_priority, portion_allocations=portion_allocations, _complete_attempt=False, previous_menu_names=previous_menu_names)
+                balanced = self.choose(candidates, profiles, dish_count, confirmed, max_cooking_minutes, prefer_shared_ingredients, balanced_task, meal_type, _balance_attempt=False, exposure_counts=exposure_counts, _nutrition_attempt=_nutrition_attempt, candidate_priority=candidate_priority, portion_allocations=portion_allocations, _complete_attempt=False, previous_menu_names=previous_menu_names, _budget_attempt=_budget_attempt)
                 if balanced and (not sodium_sensitive or not sodium_verified(best) or sodium_verified(balanced)):
                     return balanced
         return best

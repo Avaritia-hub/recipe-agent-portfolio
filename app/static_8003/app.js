@@ -140,22 +140,37 @@ function hasCompleteMenu(result) {
 }
 
 function switchView(view, {focus = false} = {}) {
-  const menuDialog = $("#menuDialog");
   if (view === "menu" && !hasCompleteMenu(state.recommendation)) {
     showToast("请先完成规划，生成可展示的今日菜单");
     return false;
   }
+  if (view === "nutrition" && document.body.classList.contains("is-pristine")) {
+    showToast("生成菜单后即可查看营养报告");
+    return false;
+  }
   state.menuView = view;
   document.body.dataset.view = view;
-  if (view === "menu" && !menuDialog.open) menuDialog.showModal();
-  if (view === "planner" && menuDialog.open) menuDialog.close();
-  document.querySelectorAll('.nav-item[data-section="planner"], .nav-item[data-section="menu"]').forEach((button) => {
+  document.body.dataset.rightPane = view === "nutrition" ? "nutrition" : "menu";
+  const mobilePane = view === "menu" ? "menu" : view === "nutrition" ? "nutrition" : "chat";
+  document.body.dataset.mobilePane = mobilePane;
+  document.querySelectorAll(".mobile-tab").forEach((tab) => {
+    const active = tab.dataset.mobilePane === mobilePane;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll('.nav-item[data-section="planner"], .nav-item[data-section="menu"], .nav-item[data-section="nutrition"]').forEach((button) => {
     const active = button.dataset.section === view;
     button.classList.toggle("active", active);
     if (active) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
   });
-  if (view === "menu") $("#menuTitle").focus();
-  else if (focus) els.input.focus();
+  if (view === "menu") {
+    $("#menuDialog")?.scrollIntoView({behavior: "smooth", block: "nearest"});
+    if (focus) $("#menuTitle")?.focus();
+  } else if (view === "nutrition") {
+    $("#nutritionPanel")?.scrollIntoView({behavior: "smooth", block: "nearest"});
+  } else if (focus) {
+    els.input.focus();
+  }
   return true;
 }
 
@@ -167,7 +182,7 @@ function setBusy(busy, label = "正在规划…") {
   state.busy = busy;
   document.body.classList.toggle("loading", busy);
   els.send.disabled = busy;
-  els.send.innerHTML = busy ? `${icon("refresh")}<span>${label}</span>` : `<span>生成方案</span>${icon("send")}`;
+  els.send.innerHTML = busy ? `${icon("refresh")}<span>${label}</span>` : `<span>发送</span>${icon("send")}`;
   document.querySelectorAll(".change-button").forEach((button) => { button.disabled = busy; });
 }
 
@@ -205,6 +220,14 @@ function renderConstraints(message = state.requirementMessage, dinerCount = stat
   } else if (state.recommendation) {
     const applied = Object.entries(state.recommendation.constraints_applied || {}).flatMap(([id, values]) => values.map((value) => `${state.profiles.find((p) => p.id === id)?.name || id}：${value}`));
     chips.splice(1, chips.length, ...applied.map((text) => ({icon:"leaf", text, kind:"success"})));
+  }
+  if (state.recommendation) {
+    const softPrefs = (state.recommendation.constraint_report?.entries || []).filter((e) => e.level === "preference" && e.key === "preference");
+    for (const pref of softPrefs) {
+      const kind = pref.status === "satisfied" ? "success" : "degraded";
+      const label = pref.status === "satisfied" ? `偏好命中：${pref.value}` : `偏好参考：${pref.value}（${pref.reason || "未命中但不影响安全"}）`;
+      chips.push({icon: "leaf", text: label, kind});
+    }
   }
   els.constraintChips.innerHTML = chips.map((chip) => `<span class="chip ${chip.kind}">${icon(chip.icon)}${safe(chip.text)}</span>`).join("");
 }
@@ -292,8 +315,16 @@ function renderMetrics(result) {
   const sodiumMissing = nutrition.field_missing_ingredients?.sodium_mg || [];
   $("#sodiumValue").textContent = sodiumKnown ? `${nutrientValue(sodium)} mg` : sodiumSubtotal !== null ? `已知部分约 ${nutrientValue(sodiumSubtotal)} mg` : "未知";
   $("#sodiumStatus").textContent = sodiumKnown ? "整餐估算值" : sodiumMissing.length ? `整餐总量未知；缺少 ${sodiumMissing.join("、")}` : "整餐总量数据不足";
-  $("#sodiumProgress").hidden = !sodiumKnown;
-  $("#sodiumProgress").value = sodiumKnown ? Math.min(sodium, 1200) : 0;
+  const members = result?.constraint_report?.entries?.find(e => e.key === "sodium_budget")?.value?.members || [];
+  const member = members.find(row => row.owner_profile_id === firstPerson?.[0]) || (members.length === 1 ? members[0] : null);
+  const bar = $("#sodiumProgress");
+  bar.hidden = !sodiumKnown || !member?.target_mg;
+  bar.closest(".progress-card").classList.toggle("over-limit", member?.status === "over_limit");
+  if (member?.target_mg) {
+    bar.max = member.target_mg;
+    bar.value = sodium;
+    $("#sodiumStatus").textContent += (member.status === "over_limit" ? " · 超出目标 " : " · 目标 ") + nutrientValue(member.target_mg) + " mg";
+  }
 
   const people = Object.entries(result?.per_person_nutrition || {});
   $("#personNutrition").innerHTML = nutrition.data_version === "nutrition-evidence-v1" && people.length
@@ -303,35 +334,85 @@ function renderMetrics(result) {
 
 const nutrientFields = [["calories_kcal","热量","kcal"],["protein_g","蛋白质","g"],["fat_g","脂肪","g"],["carbohydrate_g","碳水化合物","g"],["sodium_mg","钠","mg"],["sugar_g","总糖","g"],["purine_mg","嘌呤","mg"]];
 function originLabel(value) { return ({original_explicit:"原文明确值",sourced_unit_conversion:"有来源的单位换算（含规格假设）",ai_assumption:"AI辅助假设",engineering_assumption:"按菜型和食材估算",unknown:"未知"})[value] || "未知"; }
+function summarizeKnownNutrients(record) {
+  if (!record) return { known: [], missing: [] };
+  const known = [];
+  const missing = [];
+  for (const [key, label, unit] of nutrientFields) {
+    if (record[key] != null) known.push(`${label} ${nutrientValue(record[key])}${unit}`);
+    else missing.push(label);
+  }
+  return { known, missing };
+}
 function nutritionEvidenceForPerson(id, item) {
   const label = state.profiles.find((profile) => profile.id === id)?.name || (id === "guest-family" ? "本次用餐" : id);
   const estimate = item.limitations?.includes("按默认成人估算");
   const person = estimate ? `匿名用餐者 ${id.split("_").at(-1)}（按默认成人估算）` : label;
-  const dishes = (item.portion_details || []).map((dish) => `<article>
+  const dishes = (item.portion_details || []).map((dish) => {
+    const weightNote = dish.serving_weight_g != null
+      ? `熟成品单份 ${safe(dish.serving_weight_g)}g`
+      : dish.raw_input_per_serving_g != null
+      ? `单份生料参考投入约 ${safe(dish.raw_input_per_serving_g)}g（总生料 ${safe(dish.raw_input_total_g)}g，不含烹饪吸水/失水；熟重未实测）`
+      : `整菜约可分 ${safe(dish.recipe_servings ?? "未知")} 份（含未量化配料，暂不折算单份克重）`;
+    return `<article>
     <strong>${safe(dish.recipe_name)}</strong>
-    <p>分配 ${safe(dish.allocated_servings)} 份；单份 ${dish.serving_weight_g == null ? "重量未知" : `${safe(dish.serving_weight_g)}g`}；${safe(originLabel(dish.serving_origin))}${dish.serving_evidence ? `；${safe(dish.serving_evidence)}` : ""}</p>
-    ${nutrientFields.map(([key, name, unit]) => `<p data-nutrient="${key}">${name}：${dish.per_serving_values?.[key] == null ? "单份未知" : `${nutrientValue(dish.per_serving_values[key])}${unit} × ${safe(dish.allocated_servings)}份`} → ${dish.allocated_values?.[key] == null ? "未知" : `${nutrientValue(dish.allocated_values[key])}${unit}`}</p>`).join("")}
+    <p>分配 ${safe(dish.allocated_servings)} 份；${weightNote}；${safe(originLabel(dish.serving_origin))}${dish.serving_evidence ? `；${safe(dish.serving_evidence)}` : ""}</p>
+    ${nutrientFields.map(([key, name, unit]) => `<p data-nutrient="${key}">${name}：${dish.per_serving_values?.[key] == null ? "缺量或成分暂未知" : `${nutrientValue(dish.per_serving_values[key])}${unit} × ${safe(dish.allocated_servings)}份`} → ${dish.allocated_values?.[key] == null ? "未知" : `${nutrientValue(dish.allocated_values[key])}${unit}`}</p>`).join("")}
     <ul>${(dish.ingredients || []).map((ingredient) => `<li>${safe(ingredient.ingredient)}：${ingredient.grams == null ? "用量未知" : `${safe(ingredient.grams)}g`}；${safe(originLabel(ingredient.origin))}；${safe((ingredient.evidence || []).join("；"))}；${safe((ingredient.assumptions || []).join("；"))}${ingredient.composition?.source_url?.startsWith("https://") ? ` · <a href="${safe(ingredient.composition.source_url)}" target="_blank" rel="noopener noreferrer">食物成分来源</a>` : " · 成分未知"}</li>`).join("")}</ul>
-  </article>`).join("");
+  </article>`;
+  }).join("");
   return `<details class="nutrition-evidence"><summary>${safe(person)} · 逐菜份数、用量证据与成分来源</summary>${dishes || "<p>暂无逐菜证据</p>"}<p>总糖不等同添加糖；AI假设不用于自动通过疾病目标。</p></details>`;
 }
 
+function renderMealNotice(result) {
+  const notice = $("#mealNotice");
+  const entries = result?.constraint_report?.entries || [];
+  const budget = entries.find(entry => entry.key === "sodium_budget")?.value;
+  const members = budget?.members || [];
+  const over = members.filter(row => row.status === "over_limit");
+  const same = members.every(row => row.sodium_mg === members[0].sodium_mg &&
+    row.target_mg === members[0].target_mg && row.basis === members[0].basis);
+  const lines = (same ? over.slice(0, 1) : over).map(row => {
+    const profile = state.profiles.find(p => p.id === row.owner_profile_id);
+    const who = same ? "每人" : row.diner_count > 1 ? row.diner_count + " 名成员每人" :
+      profile?.name || "用餐者 " + (members.indexOf(row) + 1);
+    const basis = row.basis === "complete" ? "估算" : "已知部分";
+    return who + "钠" + basis + " " + nutrientValue(row.sodium_mg) + " mg，超过目标值 " + nutrientValue(row.target_mg) + " mg";
+  });
+  const unmet = entries.filter(e => e.key === "preference" && ["degraded","unsatisfied"].includes(e.status)
+    && typeof e.value === "string").map(e => e.value);
+  if (unmet.length) lines.push([...new Set(unmet)].join("、") + "偏好未完全满足");
+  const status = budget?.status || result?.result_status?.sodium_budget;
+  if (!over.length && status === "over_limit") lines.push("本餐钠估算超出规划目标");
+  if (members.some(row => row.status === "unknown") || status === "unknown") lines.push("部分钠数据缺失，无法确认是否达标");
+  notice.textContent = [...new Set(lines)].join(" · ");
+  notice.hidden = !lines.length || !result?.dishes?.length;
+}
+
 function renderDishes(result) {
+  renderMealNotice(result);
+  els.dishGrid.scrollTop = 0;
   const dishes = result?.dishes || [];
   const change = result?.menu_change_trace || {};
   const missing = number(change.missing_slot_count, 0);
   const retained = new Set(change.retained_recipe_ids || []);
   const replacements = new Set(change.replacement_recipe_ids || []);
   const verified = dishes.length > 0 && result?.validation_report?.hard_constraints_passed === true && result?.result_status?.valid_recommendation !== false;
-  $("#menuTitle").textContent = dishes.length && !verified ? "待核验候选菜单" : "今日菜单";
+  const unmetBudget = result?.result_status?.nutrition_budget_status === "unmet_target_fallback";
+  const unmetReasons = result?.result_status?.unmet_budget_reasons || [];
+  $("#menuTitle").textContent = dishes.length && !verified ? "待核验候选菜单" : unmetBudget ? "未达标备选菜单" : "今日菜单";
   els.menuStatus.textContent = dishes.length
-    ? !verified ? `${dishes.length} 道菜 · 条件未全部核验` : missing ? `已保留 ${dishes.length} 道安全菜 · 尚缺 ${missing} 道` : `${dishes.length} 道菜 · 已通过约束校验`
+    ? !verified ? `${dishes.length} 道菜 · 条件未全部核验` : unmetBudget ? `${dishes.length} 道菜 · 未达标备选` : missing ? `已保留 ${dishes.length} 道安全菜 · 尚缺 ${missing} 道` : `${dishes.length} 道菜 · ${state.dinerCount} 人用餐`
     : "暂无安全方案";
   if (!dishes.length) {
     els.dishGrid.innerHTML = `<div class="empty-state">${icon("alert")}<h3>当前约束下没有安全方案</h3><p>${safe(result?.follow_up_question || "请调整需求后重试。")}</p></div>`;
     return;
   }
-  const pendingNotice = !verified ? `<div class="validation-card error" role="status"><div><strong>此菜单尚不能作为有效推荐</strong><p>${safe((result?.result_status?.reasons || []).join("；") || "约束尚未全部核验，请查看核验报告。")}</p></div></div>` : "";
+  const pendingNotice = !verified
+    ? `<div class="validation-card error" role="status"><div><strong>此菜单尚不能作为有效推荐</strong><p>${safe((result?.result_status?.reasons || []).join("；") || "约束尚未全部核验，请查看核验报告。")}</p></div></div>`
+    : unmetBudget
+    ? `<div class="validation-card incomplete" role="status"><div><strong>未达标备选菜单（已优先保证安全与硬约束）</strong><p>${safe(unmetReasons.join("；") || "当前条件下营养估算超出每餐建议目标")}，建议减少份量或换清淡菜品。</p></div></div>`
+    : "";
   els.dishGrid.innerHTML = pendingNotice + dishes.map((dish, index) => {
     const sources = dish.knowledge_sources || [];
     const ingredients = dish.core_ingredients?.length ? dish.core_ingredients.join("、") : "以登记菜谱为准";
@@ -351,6 +432,13 @@ function renderDishes(result) {
       : retained.has(dish.recipe_id)
       ? `<span class="dish-change-badge retained">已保留</span>`
       : "";
+    const confirmedSet = new Set(
+      (result?.constraint_report?.entries || [])
+        .filter((entry) => entry.key === "confirmed_recipe_ids")
+        .flatMap((entry) => Array.isArray(entry.value) ? entry.value : [])
+    );
+    const isLocked = confirmedSet.has(dish.recipe_id);
+    const lockButton = `<button class="lock-button${isLocked ? " locked" : ""}" type="button" data-index="${index}" data-locked="${isLocked}" aria-pressed="${isLocked}">${isLocked ? "已锁定" : "锁定"}</button>`;
     const methodToggle = cookingSteps.length
       ? `<button class="recipe-toggle" type="button" data-panel-id="${methodPanelId}" aria-expanded="false" aria-controls="${methodPanelId}">${icon("book")}<span>查看做法</span></button>`
       : "";
@@ -365,27 +453,52 @@ function renderDishes(result) {
       ? `原配方整份估算（非整餐）：蛋白质 ${nutrientValue(dish.nutrition?.protein_g)} g · 脂肪 ${nutrientValue(dish.nutrition?.fat_g)} g · 碳水 ${nutrientValue(dish.nutrition?.carbohydrate_g)} g · 热量 ${nutrientValue(dish.nutrition?.calories_kcal)} kcal`
       : `原配方营养数据覆盖率仅 ${Math.round(dishCoverage * 100)}%，暂不显示精确数值`;
     const missingNutrition = dish.nutrition?.missing_ingredients || [];
-    const nutritionText = dish.nutrition?.data_version === "nutrition-evidence-v1"
-      ? `单份重量：${dish.nutrition.serving_weight_g == null ? "未知" : `${safe(dish.nutrition.serving_weight_g)}g`}；份量来源：${safe(originLabel(dish.nutrition.serving_method))}。${nutrientFields.map(([key,label,unit]) => `${label} ${dish.nutrition[key] == null ? "未知" : `${nutrientValue(dish.nutrition[key])}${unit}（工程估算）`}`).join("；")}。原料投入估算，不是熟菜实测值。`
-      : `${nutritionBase}${missingNutrition.length ? `；未计入：${safe(missingNutrition.join("、"))}（用量或成分数据不足）` : ""}`;
-    const rawInput = dish.nutrition_recipe_total ? `<p>原配方原料投入估算（整配方，非单份或熟菜实测）：${nutrientFields.map(([key,label,unit]) => `${label} ${dish.nutrition_recipe_total[key] == null ? "未知" : `${nutrientValue(dish.nutrition_recipe_total[key])}${unit}`}`).join("；")}。</p><p>熟成品每100g：${dish.nutrition_per_100g ? "见营养追溯记录" : "未知，缺少可核验的熟成品重量"}。展示按两位小数舍入，逐菜求和使用未舍入值。</p>` : "";
+    let nutritionText = `${nutritionBase}${missingNutrition.length ? `；未计入：${safe(missingNutrition.join("、"))}（用量或成分数据不足）` : ""}`;
+    if (dish.nutrition?.data_version === "nutrition-evidence-v1") {
+      const portionText = dish.nutrition.serving_weight_g != null
+        ? `熟成品单份约 ${safe(dish.nutrition.serving_weight_g)}g（共 ${safe(dish.nutrition.servings)} 份）`
+        : dish.nutrition.raw_input_per_serving_g != null
+        ? `单份生料参考投入约 ${safe(dish.nutrition.raw_input_per_serving_g)}g（整菜总生料 ${safe(dish.nutrition.raw_input_total_g)}g ÷ ${safe(dish.nutrition.servings)} 份，不含烹饪水分增减）`
+        : `约可分 ${safe(dish.nutrition.servings ?? "未知")} 份（含未标克重配料，不折算生熟单份克重）`;
+      const servingNut = summarizeKnownNutrients(dish.nutrition);
+      const knownPart = servingNut.known.length ? `单份估算：${servingNut.known.join(" · ")}。` : "单份完整营养暂缺。";
+      const missingPart = servingNut.missing.length
+        ? `缺项：${safe(servingNut.missing.join("、"))}${missingNutrition.length ? `（缺失：${safe(missingNutrition.join("、"))}）` : ""}。`
+        : "";
+      nutritionText = `${portionText}；来源：${safe(originLabel(dish.nutrition.serving_method))}。${knownPart}${missingPart}`;
+    }
+    const per100Finished = dish.nutrition_per_100g ? summarizeKnownNutrients(dish.nutrition_per_100g) : null;
+    const per100Raw = dish.nutrition_per_100g_raw_input ? summarizeKnownNutrients(dish.nutrition_per_100g_raw_input) : null;
+    const totalNut = dish.nutrition_recipe_total ? summarizeKnownNutrients(dish.nutrition_recipe_total) : null;
+    const per100Html = per100Finished && per100Finished.known.length
+      ? `<p>熟成品每100g估算：${safe(per100Finished.known.join(" · "))}。</p>`
+      : per100Raw && per100Raw.known.length
+      ? `<p>生料投入每100g估算（不含烹饪水分增减，非熟菜实测）：${safe(per100Raw.known.join(" · "))}。</p>`
+      : `<p>每100g参考：含未标克重配料，暂不折算每100g。</p>`;
+    const rawInput = dish.nutrition_recipe_total
+      ? `${totalNut && totalNut.known.length ? `<p>整菜生料投入估算：${safe(totalNut.known.join(" · "))}。</p>` : ""}${per100Html}`
+      : "";
     return `<article class="dish-text-item" style="animation-delay:${index * 50}ms">
-      <div class="dish-text-heading"><span class="dish-number">${index + 1}</span><div><div class="dish-title-line"><h3>${safe(dish.name)}</h3>${changeBadge}</div><p>${dish.estimated_minutes ? `预计 ${dish.estimated_minutes} 分钟` : safe(methods)}</p></div><div class="dish-heading-actions">${methodToggle}<button class="change-button compact" type="button" data-index="${index}" aria-label="把第${index + 1}道换掉">${icon("refresh")}换一道</button></div></div>
+      <div class="dish-text-heading"><span class="dish-number">${index + 1}</span><div><div class="dish-title-line"><h3>${safe(dish.name)}</h3>${changeBadge}</div><p>${dish.estimated_minutes ? `预计 ${dish.estimated_minutes} 分钟` : safe(methods)}</p></div><div class="dish-heading-actions">${methodToggle}${lockButton}<button class="change-button compact" type="button" data-index="${index}" aria-label="把第${index + 1}道换掉">${icon("refresh")}换一道</button></div></div>
+      ${methodPanel}
+      <details class="dish-more"><summary>食材、营养与推荐依据</summary>
       <p class="dish-description">${safe(dish.reason || "已根据本次饮食需求与健康约束筛选，并通过菜谱安全校验。")}</p>
+      <div class="dish-ai-slot" data-recipe-id="${safe(dish.recipe_id)}" data-dish-name="${safe(dish.name)}"></div>
       <dl class="dish-detail-list">
         <div><dt>核心食材</dt><dd>${safe(ingredients)}</dd></div>
         ${dish.cuisines?.length ? `<div><dt>菜系标签</dt><dd>${safe(dish.cuisines.join("、"))}</dd></div>` : ""}
-        ${dish.default_recipe_weight_g ? `<div><dt>整道菜默认重量</dt><dd>${safe(dish.default_recipe_weight_g)} 克（规划用）</dd></div>` : ""}
+        ${dish.default_recipe_weight_g && dish.nutrition?.raw_input_total_g == null ? `<div><dt>规划兜底参考重</dt><dd>${safe(dish.default_recipe_weight_g)} 克（无克重时用于规划）</dd></div>` : ""}
         <div><dt>烹饪建议</dt><dd>${safe(methods)}</dd></div>
         <div><dt>适配说明</dt><dd>${safe(adaptations)}</dd></div>
         <div><dt>单菜营养摘要</dt><dd>${nutritionText}${rawInput}</dd></div>
         <div><dt>推荐依据</dt><dd>${safe(sourceName)}</dd></div>
       </dl>
-      ${methodPanel}
       ${evidence}
+      </details>
     </article>`;
   }).join("");
   els.dishGrid.querySelectorAll(".change-button").forEach((button) => button.addEventListener("click", () => replaceDish(Number(button.dataset.index))));
+  els.dishGrid.querySelectorAll(".lock-button").forEach((button) => button.addEventListener("click", () => toggleLockDish(Number(button.dataset.index), button.dataset.locked === "true")));
   els.dishGrid.querySelectorAll(".recipe-toggle").forEach((button) => button.addEventListener("click", () => {
     const panel = document.getElementById(button.dataset.panelId);
     if (!panel) return;
@@ -409,7 +522,7 @@ function renderRecommendation(result) {
   const missing = number(result?.menu_change_trace?.missing_slot_count, 0);
   els.validation.classList.toggle("error", !passed);
   els.validation.classList.toggle("incomplete", passed && missing > 0);
-  els.validation.innerHTML = `<span class="validation-icon">${icon(passed && !missing ? "check" : "alert")}</span><div><strong>${passed ? missing ? "安全菜品已保留" : "安全校验通过" : "发现约束风险"}</strong><p>${passed ? missing ? `现有菜品均安全，仍需补充 ${missing} 道替代菜` : "菜谱真实性与本次饮食约束均已校验" : "请根据提示调整用餐需求"}</p></div>`;
+  els.validation.innerHTML = `<span class="validation-icon">${icon(passed && !missing ? "check" : "alert")}</span><div><strong>${passed ? missing ? "安全菜品已保留" : "硬约束校验通过" : "发现约束风险"}</strong><p>${passed ? missing ? `现有菜品均安全，仍需补充 ${missing} 道替代菜` : "口味偏好与营养目标需分别核对" : "请根据提示调整用餐需求"}</p></div>`;
   if (hasDishes && !passed) {
     const reasons = result?.result_status?.reasons || [];
     els.validation.innerHTML = `<span class="validation-icon">${icon("alert")}</span><div><strong>待核验候选菜单</strong><p>${safe(reasons.join("；") || "尚有条件未满足或证据不足，请查看约束报告。")}</p></div>`;
@@ -441,31 +554,65 @@ function stopAgentWatch(clearRequest = false) {
 
 function renderAgentPending(requestId) {
   document.querySelector("#agentEnrichment")?.remove();
+  els.dishGrid.querySelectorAll(".dish-ai-slot").forEach((slot) => {
+    slot.innerHTML = `<div class="dish-ai-skeleton" aria-label="正在生成本道菜说明"></div>`;
+  });
   els.dishGrid.insertAdjacentHTML("beforeend", `<section class="agent-enrichment pending" id="agentEnrichment" data-request-id="${safe(requestId)}" aria-live="polite">
-    <div class="agent-enrichment-heading"><span class="agent-spinner" aria-hidden="true">${icon("refresh")}</span><div><strong>RAGFlow 知识增强进行中</strong><p>正在检索膳食知识并解释已通过安全校验的菜单，主菜单已可使用。</p></div></div>
-    <div class="agent-proof"><span>GraphRAG 知识检索</span><span>不修改安全菜单</span><span>输出后再次复检</span></div>
+    <div class="agent-enrichment-heading"><span class="agent-spinner" aria-hidden="true">${icon("refresh")}</span><div><strong>RAGFlow 知识增强进行中</strong><p>正在补充逐道说明，可继续调整菜单。</p></div></div>
+    <div class="agent-proof"><span>不修改安全菜单</span><span>输出后再次复检</span></div>
   </section>`);
   els.knowledgeStepText.textContent = "安全菜单已生成 · 正在补充 RAGFlow 说明";
   els.completeText.textContent = "菜单已生成，可继续操作";
 }
 
+function parsePerDishExplanations(content) {
+  const byName = new Map();
+  const notes = [];
+  for (const rawLine of String(content || "").split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const match = line.match(/^(?:[-*]|\d+[.、])\s+\*\*([^*]+)\*\*\s*[：:—-]?\s*(.*)$/);
+    if (match) {
+      byName.set(match[1].trim(), match[2].replace(/\[ID:\d+\]/g, "").trim());
+    } else {
+      notes.push(line.replace(/\[ID:\d+\]/g, "").trim());
+    }
+  }
+  return { byName, note: notes.join(" ") };
+}
+
 function renderAgentCompleted(task) {
   if (task.request_id !== state.activeRequestId) return;
+  const parsed = parsePerDishExplanations(task.content);
+  const byId = new Map((task.items || []).map((item) => [item.recipe_id, item.reason]));
+  els.dishGrid.querySelectorAll(".dish-ai-slot").forEach((slot) => {
+    const reason = byId.get(slot.dataset.recipeId || "") || parsed.byName.get(slot.dataset.dishName || "");
+    slot.innerHTML = reason
+      ? `<div class="dish-ai-reason"><strong>AI 说明：</strong>${safe(reason)}</div>`
+      : "";
+  });
   const panel = document.querySelector("#agentEnrichment");
   if (!panel) return;
   const elapsed = task.elapsed_ms ? `${(task.elapsed_ms / 1000).toFixed(1)} 秒` : "已完成";
   panel.className = "agent-enrichment complete";
-  panel.innerHTML = `<div class="agent-enrichment-heading">${icon("spark")}<div><strong>RAGFlow 知识增强说明</strong><p>知识图谱辅助解释 · 菜名与食材边界已通过本地复检</p></div></div>
+  panel.innerHTML = `<div class="agent-enrichment-heading">${icon("spark")}<div><strong>RAGFlow 知识增强说明</strong><p>已按菜谱 ID 精准注入上方菜品卡片 · 菜名与食材边界已通过本地复检</p></div></div>
     <div class="agent-proof success"><span>${state.recommendation?.retrieval_trace?.knowledge_graph_used ? "GraphRAG 已参与" : "已校验菜单说明"}</span><span>本地安全复检通过</span><span>耗时 ${safe(elapsed)}</span></div>
-    <div class="generated-body">${generatedMarkup(task.content)}</div>`;
+    ${parsed.note ? `<div class="generated-body"><p class="generated-note">${safe(parsed.note)}</p></div>` : ""}`;
   els.knowledgeStepText.textContent = "安全菜单与 RAGFlow 补充说明均已完成";
-  addConversationTurn("assistant", task.content);
+  addConversationTurn("assistant", `已为当前菜单补充逐道说明（见右侧菜单卡片，耗时 ${elapsed}）。`);
   setMessage("菜单与补充说明均已更新。");
   stopAgentWatch();
 }
 
 function renderAgentFailed(task) {
   if (task.request_id !== state.activeRequestId) return;
+  const dishesById = new Map((state.recommendation?.dishes || []).map((dish) => [dish.recipe_id, dish]));
+  els.dishGrid.querySelectorAll(".dish-ai-slot").forEach((slot) => {
+    const fallbackReason = dishesById.get(slot.dataset.recipeId || "")?.reason;
+    slot.innerHTML = fallbackReason
+      ? `<div class="dish-ai-reason fallback"><strong>本地安全理由：</strong>${safe(fallbackReason)}</div>`
+      : "";
+  });
   const panel = document.querySelector("#agentEnrichment");
   if (!panel) return;
   panel.className = "agent-enrichment degraded";
@@ -577,6 +724,7 @@ function renderGeneratedContent(response) {
     <div class="generated-source">${icon("spark")}<strong>内容来自 RAGFlow Agent</strong></div>
     <div class="generated-body">${generatedMarkup(response.generated_content)}</div>
   </section>`;
+  renderMealNotice(response.recommendation);
   $("#nutritionPanel").classList.add("agent-content-mode");
   els.validation.classList.remove("error");
   els.validation.innerHTML = `<span class="validation-icon">${icon("check")}</span><div><strong>RAGFlow 生成完成</strong><p>今日菜单直接展示 RAGFlow Agent 的最终回答</p></div>`;
@@ -590,9 +738,9 @@ function renderValidatedFallback(response) {
   renderRecommendation(result);
   const count = result?.dishes?.length || 0;
   if (!count || result?.validation_report?.hard_constraints_passed !== true || result?.result_status?.valid_recommendation === false) return;
-  els.menuStatus.textContent = `${count} 道菜 · 安全方案`;
+
   els.validation.classList.remove("error");
-  els.validation.innerHTML = `<span class="validation-icon">${icon("check")}</span><div><strong>菜单生成成功</strong><p>菜品已通过约束校验；RAGFlow 补充说明本轮暂未返回</p></div>`;
+  els.validation.innerHTML = `<span class="validation-icon">${icon("check")}</span><div><strong>菜单生成成功</strong><p>请核对本餐目标，补充说明本轮暂未返回</p></div>`;
   els.knowledgeStep.className = "task-step complete fallback";
   els.knowledgeStepText.textContent = "安全菜单已生成 · RAGFlow 说明暂未返回";
   els.completeText.textContent = `已生成 ${count} 道安全菜品`;
@@ -602,6 +750,7 @@ function renderRagflowUnavailable() {
   state.recommendation = null;
   els.menuStatus.textContent = "RAGFlow 暂不可用";
   els.dishGrid.innerHTML = `<div class="empty-state">${icon("alert")}<h3>暂未生成可用菜单</h3><p>RAGFlow Agent 暂未返回可展示的最终结果，请稍后重试。</p></div>`;
+  $("#mealNotice").hidden = true;
   $("#nutritionPanel").classList.add("agent-content-mode");
   els.validation.classList.add("error");
   els.validation.innerHTML = `<span class="validation-icon">${icon("alert")}</span><div><strong>RAGFlow 未返回结果</strong><p>为避免来源不一致，本次不会使用本地推荐替代</p></div>`;
@@ -690,7 +839,15 @@ async function sendMessage(message, label = "正在规划…") {
       els.progressTurn.hidden = true;
       switchView("planner");
     }
-    state.sessionId = response.session_id || state.sessionId;
+    if (response.session_notice === "expired" || response.session_notice === "session_not_found_or_restarted") {
+      state.sessionId = null;
+      if (!document.querySelector(".session-reset-banner")) {
+        els.messageBox.insertAdjacentHTML("afterend", `<div class="session-reset-banner" role="status"><span>原会话已过期或服务已重启，请重新确认本餐饮食条件。</span><button class="session-reset-button" type="button">开启新餐</button></div>`);
+      }
+    } else {
+      document.querySelector(".session-reset-banner")?.remove();
+      state.sessionId = response.session_id || state.sessionId;
+    }
     const planned = response.operation_result?.status;
     if (response.recommendation?.result_status?.valid_recommendation
         && ["meal_planned", "meal_replanned"].includes(planned)) {
@@ -722,6 +879,7 @@ async function sendMessage(message, label = "正在规划…") {
     setMessage(response.needs_clarification ? reply : response.operation_result?.status === "unable_to_plan" ? "当前条件下未能规划完整菜单，请查看具体原因。" : response.operation_result?.status === "dish_replaced" ? "指定菜已替换，请查看各项核验状态。" : response.generation_status === "pending" ? "菜单已生成，正在后台补充 RAGFlow 说明…" : response.dialogue_intent?.startsWith("explain") || response.dialogue_intent === "ask_menu" ? "已回答，当前菜单保持不变。" : "方案已更新。", response.needs_clarification && !hasSafePartial);
     if (response.session_id) void refreshHealthOwners(response.session_id);
   } catch (error) {
+    if (!els.input.value) els.input.value = message;
     const failure = `生成失败：${error.message}。请检查服务状态后重试。`;
     addConversationTurn("assistant", failure, true);
     if (isPlanning) {
@@ -739,6 +897,13 @@ async function replaceDish(index) {
   await sendMessage(`把第${ordinals[index] || index + 1}道换掉`, "正在换菜…");
 }
 
+async function toggleLockDish(index, currentlyLocked) {
+  if (state.busy) return;
+  const ordinals = ["一","二","三","四","五","六","七","八","九","十"];
+  const action = currentlyLocked ? "解除保留" : "保留";
+  await sendMessage(`${action}第${ordinals[index] || index + 1}道`, currentlyLocked ? "正在解锁…" : "正在锁定…");
+}
+
 els.input.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
   event.preventDefault();
@@ -749,6 +914,9 @@ els.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = els.input.value.trim();
   if (!message) return;
+  if (state.busy) return;
+  els.input.value = "";
+  els.input.placeholder = "继续调整菜单，或追问食材、做法和营养";
   await sendMessage(message);
 });
 document.querySelectorAll("[data-prompt]").forEach((button) => button.addEventListener("click", () => { els.input.value = button.dataset.prompt; els.input.focus(); }));
@@ -757,29 +925,26 @@ els.dishGrid.addEventListener("click", (event) => {
   if (retry) retryAgentExplanation(retry.dataset.requestId);
 });
 $("#backToChat").addEventListener("click", () => switchView("planner", {focus: true}));
-$("#menuDialog").addEventListener("close", () => {
-  if (state.menuView === "menu") switchView("planner", {focus: true});
-});
-$("#menuDialog").addEventListener("keydown", (event) => {
-  if (event.key !== "Tab") return;
-  const focusable = [...$("#menuDialog").querySelectorAll('button, a[href], [tabindex="0"]')]
-    .filter((element) => !element.disabled && element.getClientRects().length);
-  if (!focusable.length) return;
-  const first = focusable[0], last = focusable[focusable.length - 1];
-  if (event.shiftKey && (document.activeElement === first || document.activeElement === $("#menuTitle"))) {
-    event.preventDefault(); last.focus();
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault(); first.focus();
+$("#showNutritionPane")?.addEventListener("click", () => switchView("nutrition"));
+document.addEventListener("click", (event) => {
+  const resetBtn = event.target.closest(".session-reset-button");
+  if (resetBtn) {
+    resetBtn.closest(".session-reset-banner")?.remove();
+    els.input.focus();
   }
 });
+document.querySelectorAll(".mobile-tab").forEach((tab) => tab.addEventListener("click", () => {
+  const pane = tab.dataset.mobilePane;
+  if (pane === "menu") switchView("menu", {focus: true});
+  else if (pane === "nutrition") switchView("nutrition");
+  else switchView("planner", {focus: true});
+}));
 document.querySelectorAll(".nav-item").forEach((button) => button.addEventListener("click", () => {
   const section = button.dataset.section;
-  if (section === "planner") switchView("planner", {focus: state.menuView === "menu"});
-  else if (section === "menu") switchView("menu");
-  else if (section === "nutrition") {
-    if (state.menuView !== "planner") switchView("planner");
-    $("#nutritionPanel").scrollIntoView({behavior:"smooth", block:"start"});
-  } else if (section === "pending") showToast("该模块将在下一版本开放");
+  if (section === "planner") switchView("planner", {focus: true});
+  else if (section === "menu") switchView("menu", {focus: true});
+  else if (section === "nutrition") switchView("nutrition");
+  else if (section === "pending") showToast("该模块将在下一版本开放");
 }));
 
 function structuredHealthConditions() {

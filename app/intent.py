@@ -1,12 +1,55 @@
 from __future__ import annotations
 
+import json
 import math
 import re
 import uuid
+from functools import lru_cache
+from pathlib import Path
 
 from app.models import CourseRole, Cuisine, HealthMetrics, TaskConstraints, UserProfile
-from app.constraints import normalize_term
-from app.food_identity import IDENTITY_ALIASES, food_identity
+from app.constraints import ALIASES, normalize_term
+from app.food_identity import CATEGORY_ALIASES, IDENTITY_ALIASES, food_identity
+from app.nlu import (
+    EXPANDED_PROFILE_MARKERS,
+    detect_relative_replace,
+    extract_exception_avoids,
+    extract_extra_avoids,
+    extract_implicit_diseases,
+    extract_implicit_preferences,
+    extract_meal_type,
+    extract_structured_members,
+    extract_time_limit,
+    strip_double_negations,
+    strip_exception_clauses,
+    strip_negated_allergens,
+)
+
+_NON_FOOD_AVOID_RE = re.compile(
+    r"^(?:太|过|偏|太过|比较)?(?:油|油腻|腻|咸|甜|淡|辣|重口|重口味|清淡|复杂|麻烦|耗时|久)(?:了|的)?$"
+)
+
+
+@lru_cache(maxsize=1)
+def _known_food_vocab() -> frozenset[str]:
+    vocab: set[str] = {
+        *IDENTITY_ALIASES.keys(),
+        *IDENTITY_ALIASES.values(),
+        *CATEGORY_ALIASES.keys(),
+        *CATEGORY_ALIASES.values(),
+        *ALIASES.keys(),
+        *ALIASES.values(),
+        "辣", "辣椒", "辛辣", "海鲜", "肉", "肉类", "肥肉", "动物内脏", "内脏",
+        "鸡皮", "猪皮", "鸭皮", "鱼皮", "香菜",
+        "豆制品", "坚果", "奶类", "蛋类", "菌菇", "蘑菇", "香菇", "葱", "姜", "蒜",
+    }
+    root = Path(__file__).resolve().parent.parent / "data"
+    for filename in ("food_composition_usda_fdc_v2.json", "food_composition_extension_v1.json"):
+        path = root / filename
+        if path.exists():
+            foods = json.loads(path.read_text(encoding="utf-8")).get("foods", {})
+            vocab.update(foods.keys())
+    return frozenset(vocab)
 
 
 DISEASES = ("糖尿病", "高血糖", "高血压", "低血压", "高血脂", "痛风", "高尿酸", "脂肪肝", "肾病")
@@ -95,7 +138,7 @@ DIRECTION_CHANGE = re.compile(
 )
 DISH_REFERENCE = re.compile(r"第[一二两三四五六七八九十\d]+(?:道|个|份|盘)|这道|那道|(?:把|换掉)(?:汤|主食)|它")
 REPLACEMENT_TARGET_SEPARATOR = re.compile(r"换成|换为|改成|改为")
-PROFILE_MARKERS = r"(?:我爸|我妈|爸爸|妈妈|父亲|母亲|妻子|丈夫|爱人|孩子|儿子|女儿|朋友|同事)"
+PROFILE_MARKERS = EXPANDED_PROFILE_MARKERS
 GENERIC_ALLERGY_WORDS = {
     "容易", "严重", "高度", "食物", "东西", "过敏原", "过敏信息",
     "皮肤", "季节性", "不知道", "不清楚",
@@ -130,17 +173,24 @@ class IntentParser:
 
     @staticmethod
     def _items(pattern: str, text: str) -> list[str]:
-        match = re.search(pattern, text)
-        if not match:
-            return []
-        value = re.split(r"[，。,.；;]|(?:并且|另外|但是)", match.group(1))[0]
-        return [item.strip() for item in re.split(r"[、/和与及]", value) if item.strip()]
+        vocab = _known_food_vocab()
+        results: list[str] = []
+        for match in re.finditer(pattern, text):
+            value = re.split(r"[，。,.；;]|(?:并且|另外|但是)", match.group(1))[0]
+            for raw in re.split(r"[、/和与及]", value):
+                item = raw.strip()
+                if not item or _NON_FOOD_AVOID_RE.fullmatch(item):
+                    continue
+                if item in vocab or food_identity(item) in vocab or normalize_term(item) in vocab:
+                    results.append(item)
+        return list(dict.fromkeys(results))
 
     @classmethod
     def _allergens(cls, text: str) -> list[str]:
         """Extract explicit food allergens without treating meta allergy text as food."""
         result: list[str] = []
-        text = re.sub(r'[^，。；;]*(?:不过敏|没有过敏|并非.*过敏)[^，。；;]*', '', text)
+        # A negative declaration must not erase an adjacent positive one.
+        text = strip_negated_allergens(text)
         direct_pattern = r"(?:(?:我|用户|本人|一个人|一位用餐者|有人|有个小孩|小孩)\s*)?对\s*([^，。,.；;：:\n]{1,30}?)\s*过敏"
         for match in re.finditer(direct_pattern, text):
             result.extend(
@@ -164,7 +214,7 @@ class IntentParser:
             value = re.sub(r"^(?:我|用户|本人)\s*", "", value)
             value = re.sub(r"^(?:有|患有)\s*", "", value)
             # “对 X 过敏” is already handled by the explicit pattern above.
-            if value.startswith("对"):
+            if re.search(direct_pattern, value):
                 continue
             match = re.fullmatch(
                 r"(?:严重|高度)?\s*([^，。,.；;：:\n]{1,30}?)\s*(?:严重|高度)?过敏(?:史|反应)?",
@@ -239,11 +289,24 @@ class IntentParser:
         # Accept both “对花生过敏” and the common shorthand “花生过敏”, while
         # excluding meta phrases such as “按以前的过敏信息推荐”.
         allergens = self._allergens(text)
-        avoids = self._items(r"(?:不想吃|不能吃|不要吃|忌口|不吃|避免)([^，。,.；;？?！!]{1,30})", text)
-        diseases = [item for item in DISEASES if any(not re.search(r'(?:没有|不是|无|否认|不患|取消|撤销)\s*$', text[max(0, m.start() - 8):m.start()]) for m in re.finditer(re.escape(item), text))]
+        cleaned_text, protected_foods = strip_double_negations(text)
+        cleaned_text = strip_exception_clauses(cleaned_text)
+        protected_norm = {normalize_term(x) for x in protected_foods}
+        raw_avoids = self._items(r"(?:不想吃|不能吃|不要吃|忌口|忌食|禁食|不吃|避免|避开|不放|不要放)([^，。,.；;？?！!]{1,30})", cleaned_text)
+        extra_avoids = extract_extra_avoids(cleaned_text)
+        avoids = [
+            item for item in dict.fromkeys([*raw_avoids, *extra_avoids])
+            if normalize_term(item) not in protected_norm and item not in protected_foods
+        ]
+        explicit_diseases = [
+            item for item in DISEASES
+            if any(not re.search(r'(?:没有|不是|无|否认|不患|取消|撤销)\s*$', text[max(0, m.start() - 8):m.start()]) for m in re.finditer(re.escape(item), text))
+        ]
+        diseases = list(dict.fromkeys([*explicit_diseases, *extract_implicit_diseases(text)]))
+        prefs = list(dict.fromkeys([*self.preferences(cleaned_text), *extract_implicit_preferences(cleaned_text)]))
         sex = "女" if any(item in text for item in ("女性", "女士", "女，", "女。")) else "男" if any(item in text for item in ("男性", "男士", "男，", "男。")) else None
         bmi = None
-        if height and weight:
+        if height and weight and float(height.group(1)) > 0:
             bmi = round(float(weight.group(1)) / (float(height.group(1)) / 100) ** 2, 2)
         return UserProfile(
             id=profile_id or f"nl-{uuid.uuid4().hex[:8]}",
@@ -261,8 +324,25 @@ class IntentParser:
             diseases=diseases,
             allergens=allergens,
             avoid_ingredients=avoids,
-            preferences=self.preferences(text),
+            preferences=prefs,
         )
+
+    @staticmethod
+    def unsupported_request(text: str, catalog) -> str | None:
+        amount = r"[0-9一二两三四五六七八九十百]+"
+        limit = rf"预算(?:约|为|是|最多|不超过|控制在|只有|不高于|在|[:： ])*{amount}|{amount}\s*(?:元|块钱)(?:以内|之内|以下|预算)"
+        if not re.search(r"(?:取消|撤销|不限|不设)预算", text) and re.search(limit, text):
+            return "目前没有食材价格，无法核算预算。可以先不限制价格吗？请再次附上人数和饮食限制。"
+        exact = re.search(
+            r"(?:只推荐|只要|只吃|指定|推荐)(?:一|1)?(?:道)?[《「“]?([^，,。；;》」”]{2,50})[》」”]?[，,。；; ]*(?:不允许替代|不允许替换|不能替换|不要替代|不要换菜|不接受替代)",
+            text,
+        )
+        if exact:
+            name = exact.group(1).strip()
+            if not catalog.find_by_name(name):
+                return f"本地菜谱库未找到「{name}」，已按要求停止替代。请核对菜名或允许替换，并重申饮食限制。"
+            return f"找到「{name}」。当前自动组餐无法保证只选这一道，是否允许其他合规菜品？请同时提供饮食限制。"
+        return None
 
     def named_profile_segments(self, text: str) -> list[tuple[str, str]]:
         markers = list(re.finditer(PROFILE_MARKERS, text))
@@ -278,31 +358,31 @@ class IntentParser:
             segments.append((label, text[marker.end():end].strip(" ，。；;")))
         return segments
 
+    @staticmethod
+    def anonymous_segments(text: str) -> list[str]:
+        """Keep conditions for a single diner together, without preset diagnoses."""
+        markers = list(re.finditer(
+            r"(?:^|[，,。；;、]\s*)(?:其中|还有|另外|另)?(?:一|1)(?:个人|位)(?=有|对|不|没|患|忌|无|[^，,。；;]{1,12}过敏)",
+            text,
+        ))
+        if not markers or re.search(PROFILE_MARKERS, text):
+            return []
+        if IntentParser.has_profile_signal(text[:markers[0].start()]):
+            return []
+        return [text[marker.end():markers[i+1].start() if i+1 < len(markers) else len(text)]
+                for i, marker in enumerate(markers)]
+
     def profiles(self, text: str) -> list[UserProfile]:
-        # Household descriptions often use anonymous member clauses rather
-        # than names. Keep each member's health constraint in its own profile.
-        if re.search(r"(?:四|4)个人|(?:四|4)人用餐", text) and any(
-            term in text for term in ("高血压", "糖尿病", "花生过敏", "对花生过敏")
-        ):
+        anonymous = self.anonymous_segments(text)
+        if anonymous:
             profiles = []
-            profiles.append(self.profile("高血压", "member-hypertension") if "高血压" in text else UserProfile(id="member-1", name="成员1"))
-            profiles.append(self.profile("糖尿病", "member-diabetes") if "糖尿病" in text else UserProfile(id="member-2", name="成员2"))
-            allergy = self.profile("对花生过敏", "member-peanut") if re.search(r"(?:花生过敏|对花生过敏)", text) else UserProfile(id="member-3", name="成员3")
-            allergy.name = "花生过敏成员"
-            profiles[0].name = "高血压成员"
-            profiles[1].name = "糖尿病成员"
-            profiles.append(allergy)
-            profiles.append(UserProfile(id="member-normal", name="普通成员"))
+            for index, segment in enumerate(anonymous, 1):
+                item = self.profile(segment, f"member-{index}")
+                item.name = f"成员{index}"
+                profiles.append(item)
             return profiles
-        segments = self.named_profile_segments(text)
-        profiles = []
-        for index, (label, segment) in enumerate(segments, start=1):
-            if not segment:
-                continue
-            item = self.profile(segment, f"nl-{index}")
-            item.name = label
-            profiles.append(item)
-        return profiles or [self.profile(text)]
+        structured_profiles, _ = extract_structured_members(text, self.profile)
+        return structured_profiles or [self.profile(text)]
 
     @staticmethod
     def _ingredient_list(value: str) -> list[str]:
@@ -440,6 +520,11 @@ class IntentParser:
             values = self._ingredient_list(match.group(1))
             if values and all(food_identity(v) in IDENTITY_ALIASES.values() for v in values):
                 result.required_ingredients.extend(values)
+        for match in re.finditer(r"(?<![不无没别])含(?:有)?([^\s，,。；;！？?\n]{1,16}?)(?:的菜|的早餐|的午餐|的晚餐|的夜宵|的下午茶|菜品|食谱)", text):
+            raw_cand = match[1].strip()
+            if raw_cand.endswith(("类", "营养", "蛋白", "热量", "钠", "糖", "脂肪", "碳水")):
+                continue
+            result.required_ingredients.extend(value for value in self._ingredient_list(raw_cand) if value not in role_terms)
         result.required_ingredients = list(dict.fromkeys(result.required_ingredients))
         for clause in re.split(r"[，,。；;！？?\n]", text):
             match = re.search(
@@ -464,6 +549,8 @@ class IntentParser:
             setattr(result, field, milligrams if previous is None else min(previous, milligrams))
         result.required_roles = list(dict.fromkeys(result.required_roles))
         result.forbidden_roles = list(dict.fromkeys(result.forbidden_roles))
+        result.meal_type = extract_meal_type(text)
+        result.max_cooking_minutes = extract_time_limit(text)
         return result
 
     @classmethod
@@ -486,8 +573,18 @@ class IntentParser:
             return "update_conditions" if cls.requested_cuisines(text) else "remove_condition"
         if any(t in text for t in ("都不要", "全部换", "重新推荐", "推翻这个方案", "整餐重做", "整桌重做")):
             return "full_replan"
-        if re.search(r"取消|撤销|不再限制|解除|可以吃.+了|不过敏|没有高血压|没有糖尿病|没有痛风", text):
+        if re.search(r"取消|撤销|不再限制|解除|不限(?:制)?餐次|不分餐次|不限早午晚餐|可以吃[^，,。；;]{1,10}了|不过敏|没有高血压|没有糖尿病|没有痛风", text):
+            if re.search(r"不限(?:制)?餐次|不分餐次|不限早午晚餐", text) and re.search(r"推荐|安排|设计菜单|必须|不超过", text):
+                return "update_conditions"
+            if (
+                not re.search(r"取消|撤销|不再限制|解除", text)
+                and re.search(r"推荐|安排|规划|设计菜单", text)
+                and re.search(r"不过敏|不是对[^，,。；;]{1,15}过敏", text)
+            ):
+                return "update_conditions"
             return "remove_condition"
+        if detect_relative_replace(text):
+            return "replace"
         if re.search(r"鱼类菜品换成鸡肉|其中一道菜换成鸡肉|把其中一道菜换成鸡肉", text):
             return "replace"
         if re.search(r"换一种做法|改一种做法|不要油炸|不想油炸|不做油炸", text):
@@ -496,8 +593,11 @@ class IntentParser:
             return "update_conditions"
         if re.search(r"(?:最开始|第一轮|最初).*(?:什么|哪道|第一道)", text):
             return "ask_menu"
-        swap = re.search(r"换|不要这|去掉|改成|改为", text)
-        subject = REPLACEMENT_TARGET_SEPARATOR.split(text, maxsplit=1)[0]
+        if re.search(r"(?:哪道|什么|还有[^，。]{0,8}吗|含不含|有没有)[^，。]{0,16}[？?]?$", text) and not re.search(r"换成|换为|改成|改为|把.+换|重换", text):
+            return "ask_menu"
+        cleaned_swap_text = re.sub(r"去掉(?:虾壳|虾线|壳|皮|核|籽|骨|刺|根|蒂|头|尾|内脏)", "", text)
+        swap = re.search(r"换|不要这|去掉|改成|改为", cleaned_swap_text)
+        subject = REPLACEMENT_TARGET_SEPARATOR.split(cleaned_swap_text, maxsplit=1)[0]
         if swap and (DISH_REFERENCE.search(subject) or any(name in subject for name in recipe_names)):
             return "replace"
         if CUISINE_QUESTION.search(text) and not explicit_change and not cls.requested_cuisines(text):
@@ -506,7 +606,7 @@ class IntentParser:
             return "update_conditions"
         if cls.direction_request(text) and not re.search(r"是否|什么意思|怎么做|如何做|怎么煮|怎么炒", text):
             return "update_conditions"
-        if re.search(r"换|不要这|去掉", text):
+        if re.search(r"换|不要这|去掉", cleaned_swap_text) and not re.search(r"推荐|安排|规划|设计菜单", text):
             return "replace"
         if re.search(r'推荐|安排|规划|设计菜单', text) and not re.search(r'怎么做|如何做|有哪些食材|哪些原料', text):
             return 'update_conditions'
@@ -520,12 +620,6 @@ class IntentParser:
             return 'explain_nutrition'
         if re.search(r"为什么|为何|解释.*(?:营养|热量|蛋白|钠)|(?:营养|热量|蛋白|钠).*(?:多少|怎样|如何|[？?])|多少钠|适合.*[？?]|能当正餐[吗？?]|能作为正餐[吗？?]|能不能|能吃吗|可以吃吗", text) and not re.search(r"安排|推荐|做\d+道|改成|增加|减少|我有|我患|我对", text):
             return "explain_nutrition"
-        if re.search(r"鱼类菜品换成鸡肉|其中一道菜换成鸡肉|把其中一道菜换成鸡肉", text):
-            return "replace"
-        if re.search(r"换一种做法|改一种做法|不要油炸|不想油炸|不做油炸", text):
-            return "update_conditions"
-        if re.search(r"减少(?:一点|一些)?主食|主食(?:少|减)一点", text):
-            return "update_conditions"
         if re.search(r"菜单.*(?:什么|哪些|几道)|当前菜单|(?:现在|当前).*(?:条件|忌口|限制)|(?:刚才|最开始|第一轮|最初).*(?:什么|哪道|第一道)|这道.*[？?]", text):
             return "ask_menu"
         return "update_conditions"
@@ -534,7 +628,9 @@ class IntentParser:
     def has_profile_signal(cls, text: str) -> bool:
         if re.search(r"\d{1,3}\s*岁|过敏|糖尿病|高血压|痛风|高尿酸|不想吃|不能吃|不要吃|忌口|不吃|身高|体重", text):
             return True
-        return bool(cls.preferences(text)) or any(
+        if extract_implicit_diseases(text) or extract_implicit_preferences(text) or extract_extra_avoids(text) or extract_exception_avoids(text):
+            return True
+        return any(d in text for d in DISEASES) or bool(cls.preferences(text)) or any(
             not PREFERENCE_NEGATION.search(text[max(0, match.start() - 12):match.start()])
             for match in re.finditer(r"软烂|补气血|养胃|均衡营养", text)
         )

@@ -115,8 +115,12 @@ class DialogueModel:
                                                   timeout=self.settings.dialogue_model_timeout_seconds)
                 response.raise_for_status()
                 body = response.json()
+                if not isinstance(body, dict) or not isinstance(body.get('usage') or {}, dict):
+                    raise ValueError('invalid_output')
                 step['usage'] = {k: v for k, v in (body.get('usage') or {}).items() if k in {'prompt_tokens', 'completion_tokens', 'total_tokens'}}
                 choice = body['choices'][0]
+                if not isinstance(choice, dict):
+                    raise ValueError('invalid_output')
                 if choice.get('finish_reason') != 'stop':
                     raise ValueError('truncated_output')
                 raw = choice['message']['content']

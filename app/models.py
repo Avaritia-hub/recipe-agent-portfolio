@@ -45,6 +45,9 @@ class NutritionSummary(Nutrition):
     known_subtotals: dict[str, float | None] = Field(default_factory=dict)
     serving_weight_g: float | None = None
     weight_status: str = 'unknown'
+    raw_input_total_g: float | None = None
+    raw_input_per_serving_g: float | None = None
+    raw_input_weight_status: str = 'unknown'
     portion_details: list[dict[str, Any]] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
     clinical_eligible_fields: list[str] = Field(default_factory=list)
@@ -311,6 +314,13 @@ class RetrievalTrace(BaseModel):
     candidate_count: int = 0
     fallback_reason: str | None = None
     sources: list[KnowledgeSource] = Field(default_factory=list)
+    # Retrieval funnel: raw chunks -> mapped catalog IDs -> IDs inside the
+    # locally validated safe pool -> dishes actually selected from that list.
+    raw_chunk_count: int | None = None
+    mapped_candidate_count: int | None = None
+    safe_mapped_count: int | None = None
+    selected_from_retrieval_count: int | None = None
+    elapsed_ms: float | None = None
 
 
 class MenuChangeTrace(BaseModel):
@@ -353,6 +363,7 @@ class DishRecommendation(BaseModel):
     scale_factor: float | None = 1.0
     nutrition_recipe_total: NutritionSummary | None = None
     nutrition_per_100g: NutritionSummary | None = None
+    nutrition_per_100g_raw_input: NutritionSummary | None = None
     estimated_minutes: int | None = None
     adaptations: list[str] = Field(default_factory=list)
     knowledge_sources: list[KnowledgeSource] = Field(default_factory=list)
@@ -420,7 +431,7 @@ class ChatRequest(BaseModel):
     portion_allocations: dict[str, dict[str, float]] | None = None
     session_id: str | None = None
     user_id: str | None = None
-    message: str
+    message: str = Field(max_length=4000)
     previous_menu_names: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]] = Field(default_factory=list, max_length=12)
     profiles: list[UserProfile] | None = None
     dish_count: int | None = Field(default=None, ge=1, le=12)
@@ -433,9 +444,17 @@ class ChatRequest(BaseModel):
     condition_updates: list[ConditionUpdate] = Field(default_factory=list)
     health_conditions: HealthConditions | None = None
     health_condition_updates: list[HealthConditions] = Field(default_factory=list)
+    allow_new_session: bool = False
 
     @model_validator(mode='after')
     def profile_owners_unique(self):
+        if not self.message.strip() and not (
+            self.condition_updates or self.health_conditions or self.health_condition_updates
+            or self.portion_allocations is not None or self.task_constraints or self.profiles
+            or self.dish_count or self.diner_count or self.occasion or self.max_cooking_minutes
+            or self.prefer_shared_ingredients is not None
+        ):
+            raise ValueError("请提供用餐需求或结构化条件")
         if self.profiles is not None:
             if not self.profiles or len({p.id for p in self.profiles}) != len(self.profiles):
                 raise ValueError('profiles须至少一人且成员ID唯一')
@@ -464,6 +483,12 @@ class ChatResponse(BaseModel):
     dialogue_intent: str = "plan"
     referenced_recipe_ids: list[str] = Field(default_factory=list)
     session_notice: str | None = None
+    execution_timeline: dict[str, Any] | None = None
+
+
+class ExplanationItem(BaseModel):
+    recipe_id: str
+    reason: str
 
 
 class AgentTaskState(BaseModel):
@@ -478,6 +503,10 @@ class AgentTaskState(BaseModel):
     agent_question: str
     ragflow_session_id: str | None = None
     recommendation: RecommendationResponse
+    attempts: int = 0
+    explanation_format: Literal["json", "text"] | None = None
+    items: list[ExplanationItem] = Field(default_factory=list)
+    stage_timings: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class AgentTaskResponse(BaseModel):
@@ -489,6 +518,10 @@ class AgentTaskResponse(BaseModel):
     created_at: float
     completed_at: float | None = None
     elapsed_ms: float | None = None
+    attempts: int = 0
+    explanation_format: Literal["json", "text"] | None = None
+    items: list[ExplanationItem] = Field(default_factory=list)
+    stage_timings: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class SessionState(BaseModel):

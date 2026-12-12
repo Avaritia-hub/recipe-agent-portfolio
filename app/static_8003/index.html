@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#ffffff" />
-    <title>方太膳食规划 Agent</title>
+    <title>膳食规划</title>
     <link rel="stylesheet" href="/static/styles.css?v=20261124-ui-views" />
   </head>
   <body class="is-pristine">
@@ -33,7 +33,7 @@
     </svg>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark"><svg><use href="#i-spark"/></svg></span><strong>方太膳食规划</strong><span>Agent</span></div>
+      <div class="brand"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" stroke="none" d="M2 19h36a18 18 0 0 1-36 0M12 36h16v3H12zM19 16Q3 16 7 3q12 1 12 13M21 16Q21 2 36 1q0 15-15 15"/></svg></span><strong>膳食规划</strong></div>
       <div class="topbar-actions">
         <button class="icon-button" type="button" aria-label="查看通知"><svg><use href="#i-bell"/></svg><span class="notification-dot"></span></button>
         <button class="avatar" type="button" aria-label="用户中心">膳</button>
@@ -49,16 +49,16 @@
       </nav>
 
       <main class="workspace" id="main-content">
+        <div class="mobile-pane-tabs" id="mobilePaneTabs" role="tablist" aria-label="手机端视图切换">
+          <button class="mobile-tab active" type="button" role="tab" aria-selected="true" data-mobile-pane="chat">对话</button>
+          <button class="mobile-tab" type="button" role="tab" aria-selected="false" data-mobile-pane="menu">今日菜单</button>
+          <button class="mobile-tab" type="button" role="tab" aria-selected="false" data-mobile-pane="nutrition">营养报告</button>
+        </div>
         <section class="conversation-panel" aria-labelledby="plannerTitle">
           <section class="welcome-state" aria-labelledby="welcomeTitle">
-            <span class="welcome-mark"><svg><use href="#i-spark"/></svg></span>
-            <p class="welcome-eyebrow">个性化家庭膳食助手</p>
-            <h1 id="welcomeTitle">今晚想吃什么？</h1>
-            <p>告诉我口味、人数、时间或饮食禁忌，我会先核对需求约束，再生成合适菜单。</p>
-            <div class="welcome-prompts" aria-label="需求示例">
-              <button type="button" data-prompt="一家四口，想吃清淡少油的晚餐">清淡家庭晚餐</button>
-              <button type="button" data-prompt="今晚时间紧，30分钟内完成三菜一汤">30分钟快手餐</button>
-            </div>
+            <img src="/static/supper.svg" alt="" width="230" height="198">
+            <h1 id="welcomeTitle">今晚，一家人吃什么？</h1>
+            <p>告诉我几个人吃、喜欢什么口味，有哪些忌口。</p>
           </section>
           <h1 class="sr-only" id="plannerTitle">为全家规划健康晚餐</h1>
           <section class="conversation-stream" aria-label="当前对话">
@@ -91,14 +91,39 @@
             </div>
           </section>
 
-          <dialog class="menu-dialog" id="menuDialog" aria-labelledby="menuTitle">
-            <section class="menu-section" id="menuSection" aria-labelledby="menuTitle">
+          <div class="composer-dock">
+          <div class="health-summary" id="healthSummary" aria-live="polite"></div>
+          <div class="message" id="messageBox" aria-live="polite"></div>
+          <form class="composer" id="chatForm">
+            <div class="composer-input-row">
+              <label class="sr-only" for="messageInput">告诉我新的需求</label>
+              <textarea id="messageInput" rows="2" maxlength="500" placeholder="例如：一家四口，想吃清淡少油的晚餐" required></textarea>
+            </div>
+            <div class="composer-footer">
+              <button class="health-open-button" id="openHealthDialog" type="button" aria-haspopup="dialog" aria-controls="healthConditions">饮食限制与健康情况</button>
+              <button class="send-button" id="sendButton" type="submit" aria-label="提交用餐需求"><span>生成方案</span><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+            </div>
+          </form>
+            <div class="welcome-prompts" aria-label="需求示例">
+              <button type="button" data-prompt="一家四口，想吃清淡少油的晚餐">清淡家庭晚餐</button>
+              <button type="button" data-prompt="今晚时间紧，30分钟内完成三菜一汤">30分钟快手餐</button>
+            </div>
+
+          </div>
+        </section>
+
+        <aside class="menu-pane" id="menuDialog" aria-labelledby="menuTitle">
+          <section class="menu-section" id="menuSection" aria-labelledby="menuTitle">
             <div class="section-heading menu-dialog-header">
               <span class="section-icon"><svg><use href="#i-utensils"/></svg></span>
               <h2 id="menuTitle" tabindex="-1">今日菜单</h2>
               <span class="status-copy" id="menuStatus">尚未生成</span>
-              <button class="menu-close-button" id="backToChat" type="button" aria-label="关闭今日菜单并返回对话">×</button>
+              <div class="menu-pane-actions">
+                <button class="pane-switch-button" id="showNutritionPane" type="button">营养报告</button>
+                <button class="menu-close-button" id="backToChat" type="button" aria-label="返回对话输入">对话</button>
+              </div>
             </div>
+            <div id="mealNotice" role="status" hidden></div>
             <div class="dish-list menu-dialog-body" id="dishGrid">
               <div class="empty-state">
                 <svg><use href="#i-utensils"/></svg>
@@ -106,27 +131,11 @@
                 <p>输入人数、口味或饮食禁忌即可获得推荐菜单。</p>
               </div>
             </div>
-            </section>
-          </dialog>
-
-          <div class="composer-dock">
-          <div class="health-summary" id="healthSummary" aria-live="polite"></div>
-          <div class="message" id="messageBox" aria-live="polite"></div>
-          <form class="composer" id="chatForm">
-            <div class="composer-input-row">
-              <label class="sr-only" for="messageInput">告诉我新的需求</label>
-              <textarea id="messageInput" rows="2" maxlength="500" placeholder="告诉我新的需求，例如：一家四口，想吃清淡少油的晚餐" required></textarea>
-            </div>
-            <div class="composer-footer">
-              <button class="health-open-button" id="openHealthDialog" type="button" aria-haspopup="dialog" aria-controls="healthConditions">饮食限制与健康情况</button>
-              <button class="send-button" id="sendButton" type="submit" aria-label="提交用餐需求"><span>生成方案</span><svg aria-hidden="true"><use href="#i-send"/></svg></button>
-            </div>
-          </form>
-          </div>
-        </section>
+          </section>
+        </aside>
 
         <aside class="analytics" id="nutritionPanel" aria-labelledby="nutritionTitle">
-          <h2 id="nutritionTitle">整餐营养分析（每人）</h2>
+          <h2 id="nutritionTitle">每人营养估算</h2>
           <div class="validation-card" id="validationCard">
             <span class="validation-icon"><svg><use href="#i-check"/></svg></span>
             <div><strong>等待生成方案</strong><p>系统会校验菜谱真实性与健康约束</p></div>
@@ -138,9 +147,10 @@
             <div class="metric-card" data-key="carbohydrate_g"><div class="metric-ring cyan" style="--progress: 0"><span><b>--</b><small>碳水</small></span></div></div>
             <div class="metric-card" data-key="calories_kcal"><div class="metric-ring amber" style="--progress: 0"><span><b>--</b><small>热量</small></span></div></div>
           </div>
+          <section class="analysis-card progress-card"><div><h3>钠含量（每人）</h3><b id="sodiumValue">--</b></div><p class="nutrition-note" id="sodiumStatus">生成方案后显示钠含量</p><progress id="sodiumProgress" max="1200" value="0">0</progress></section>
           <section class="analysis-card"><h3>营养分布（占比）</h3><p class="nutrition-note" id="macroStatus">生成方案后显示营养分布</p><div class="macro-bar" id="macroBar"><span></span><span></span><span></span></div><div class="legend"><span><i class="protein"></i>蛋白质 <b id="proteinPct">--</b></span><span><i class="fat"></i>脂肪 <b id="fatPct">--</b></span><span><i class="carb"></i>碳水 <b id="carbPct">--</b></span></div></section>
           <section class="analysis-card progress-card"><div><h3>营养数据覆盖率</h3><b id="coverageValue">0%</b></div><p class="nutrition-note" id="coverageStatus">覆盖率不代表全部营养总量已知</p><progress id="coverageProgress" max="100" value="0">0%</progress></section>
-          <section class="analysis-card progress-card"><div><h3>钠含量（每人）</h3><b id="sodiumValue">--</b></div><p class="nutrition-note" id="sodiumStatus">生成方案后显示钠含量</p><progress id="sodiumProgress" max="1200" value="0">0</progress></section>
+
           <section class="per-person" aria-label="逐菜营养证据"><div id="personNutrition" class="person-list"><p>生成方案后可查看逐菜证据</p></div></section>
         </aside>
       </main>
